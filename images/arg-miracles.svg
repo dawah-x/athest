@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+  <defs>
+    <linearGradient id="mkg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b0b10"/><stop offset="1" stop-color="#12100a"/>
+    </linearGradient>
+    <radialGradient id="mglow" cx="0.5" cy="0.62" r="0.55">
+      <stop offset="0" stop-color="#e8c766" stop-opacity="0.55"/><stop offset="1" stop-color="#e8c766" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="260" fill="url(#mkg)"/>
+  <rect width="400" height="260" fill="url(#mglow)"/>
+  <g stroke="#c9a227" stroke-width="1.2" opacity="0.75">
+    <line x1="200" y1="150" x2="200" y2="24"/><line x1="200" y1="150" x2="128" y2="44"/>
+    <line x1="200" y1="150" x2="272" y2="44"/><line x1="200" y1="150" x2="76" y2="96"/>
+    <line x1="200" y1="150" x2="324" y2="96"/><line x1="200" y1="150" x2="106" y2="34"/>
+    <line x1="200" y1="150" x2="294" y2="34"/>
+  </g>
+  <g transform="translate(200,70)" fill="none" stroke="#e8c766" stroke-width="1.5">
+    <path d="M0,-24 L7,-7 L24,0 L7,7 L0,24 L-7,7 L-24,0 L-7,-7 Z"/>
+    <circle r="30" stroke-opacity="0.5"/>
+  </g>
+  <path d="M92,214 Q145,158 200,160 Q255,158 308,214 L308,232 L92,232 Z" fill="#171410" stroke="#8a6d14" stroke-width="1.4"/>
+  <path d="M200,160 L200,232" stroke="#8a6d14" stroke-width="1.4"/>
+  <path d="M104,210 Q150,168 198,170 L198,228 L104,228 Z" fill="#241d10" stroke="#c9a227" stroke-width="1.6"/>
+  <path d="M296,210 Q250,168 202,170 L202,228 L296,228 Z" fill="#241d10" stroke="#c9a227" stroke-width="1.6"/>
+  <g stroke="#e8c766" stroke-width="1" opacity="0.55" fill="none">
+    <path d="M124,196 Q150,182 176,190"/><path d="M224,190 Q250,182 276,196"/>
+    <path d="M124,208 Q150,196 176,202"/><path d="M224,202 Q250,196 276,208"/>
+  </g>
+  <circle cx="200" cy="150" r="6" fill="#f5eeda"/>
+  <circle cx="200" cy="150" r="12" fill="none" stroke="#e8c766" stroke-width="1" opacity="0.6"/>
+</svg>
