@@ -117,6 +117,7 @@
     $("#bookGrid").innerHTML = BOOKS.map(
       (b, i) => `
       <button class="book-card" style="--book-accent:${b.accent}" data-book="${i}">
+        <span class="shine"></span>
         <span class="book-num">${b.num}</span>
         <h3>${b.title}</h3>
         <p class="book-sub">${b.subtitle}</p>
@@ -129,9 +130,19 @@
       </button>`
     ).join("");
 
-    $$("#bookGrid .book-card").forEach((el) =>
-      el.addEventListener("click", () => openBook(+el.dataset.book))
-    );
+    $$("#bookGrid .book-card").forEach((el) => {
+      el.addEventListener("click", () => openBook(+el.dataset.book));
+      // 3D টিল্ট ইফেক্ট
+      el.addEventListener("mousemove", (e) => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `perspective(800px) rotateY(${x * 7}deg) rotateX(${-y * 7}deg) translateY(-4px)`;
+      });
+      el.addEventListener("mouseleave", () => {
+        el.style.transform = "";
+      });
+    });
   }
 
   /* ---------- Book view ---------- */
@@ -197,15 +208,17 @@
     $("#present").classList.remove("hidden");
     document.body.style.overflow = "hidden";
     $("#presentTopic").textContent = currentTopic.title;
-    renderSlide();
+    renderSlide("next");
     renderPresentOverview();
   }
 
-  function renderSlide() {
+  function renderSlide(dir) {
     const slide = currentTopic.slides[currentSlide];
     const card = $("#slideCard");
     card.className =
-      "slide-card" + (slide.type === "conclusion" ? " conclusion-card" : "");
+      "slide-card" +
+      (slide.type === "conclusion" ? " conclusion-card" : "") +
+      (dir === "prev" ? " anim-prev" : " anim-next");
     card.innerHTML = slideInnerHTML(slide, currentTopic, currentSlide);
     // স্লাইড অ্যানিমেশন আবার চালু করুন
     card.style.animation = "none";
@@ -230,13 +243,13 @@
   function nextSlide() {
     if (currentSlide < currentTopic.slides.length - 1) {
       currentSlide++;
-      renderSlide();
+      renderSlide("next");
     }
   }
   function prevSlide() {
     if (currentSlide > 0) {
       currentSlide--;
-      renderSlide();
+      renderSlide("prev");
     }
   }
 
@@ -259,9 +272,11 @@
       .join("");
     $$("#presentOverviewGrid .ov-slide-thumb").forEach((el) =>
       el.addEventListener("click", () => {
-        currentSlide = +el.dataset.slide;
+        const target = +el.dataset.slide;
+        const dir = target >= currentSlide ? "next" : "prev";
+        currentSlide = target;
         $("#presentOverview").classList.add("hidden");
-        renderSlide();
+        renderSlide(dir);
       })
     );
   }
@@ -429,6 +444,26 @@
     if (Math.abs(dx) > 50) (dx < 0 ? nextSlide() : prevSlide());
     touchX = null;
   });
+
+  /* ---------- Scroll effects ---------- */
+  // হেডারে স্ক্রল ছায়া
+  window.addEventListener("scroll", () => {
+    $("#siteHeader").classList.toggle("scrolled", window.scrollY > 10);
+  }, { passive: true });
+
+  // স্ক্রল রিভিল অ্যানিমেশন
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) {
+          en.target.classList.add("visible");
+          revealObserver.unobserve(en.target);
+        }
+      });
+    },
+    { threshold: 0.12 }
+  );
+  $$(".reveal").forEach((el) => revealObserver.observe(el));
 
   /* ---------- Init ---------- */
   renderHome();
