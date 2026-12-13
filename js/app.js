@@ -88,6 +88,17 @@
       body += `<div class="slide-note"><b>বলার সময় মনে রাখুন:</b> ${slide.note}</div>`;
     }
 
+    // ছবি থাকলে কনটেন্টের পাশে দেখান
+    if (slide.image) {
+      const fig = `<figure class="slide-figure">
+        <img src="${esc(slide.image)}" alt="${esc(slide.heading)}" loading="lazy">
+        ${slide.caption ? `<figcaption>${esc(slide.caption)}</figcaption>` : ""}
+      </figure>`;
+      body = `<div class="slide-grid has-img"><div class="slide-text">${body}</div>${fig}</div>`;
+    } else {
+      body = `<div class="slide-grid"><div class="slide-text">${body}</div></div>`;
+    }
+
     return `<p class="slide-kicker">${kicker} · স্লাইড ${bn(idx + 1)}/${bn(topic.slides.length)}</p>
       <h3>${slide.heading}</h3>
       ${body}`;
