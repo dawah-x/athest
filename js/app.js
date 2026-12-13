@@ -7,7 +7,7 @@
   /* ---------- Helpers ---------- */
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
-  const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+  const BN_DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
   const bn = (n) => String(n).replace(/\d/g, (d) => BN_DIGITS[+d]);
   const esc = (s) =>
     String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -355,7 +355,7 @@
 
   /* ---------- Search ---------- */
   function runSearch(q) {
-    q = q.trim();
+    q = q.trim().replace(/[\u09e6-\u09ef]/g, (d) => String("\u09e6\u09e7\u09e8\u09e9\u09ea\u09eb\u09ec\u09ed\u09ee\u09ef".indexOf(d)));
     if (!q) {
       showView("#view-home");
       return;
