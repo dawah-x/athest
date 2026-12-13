@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+  <defs>
+    <radialGradient id="eg" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#2a4a6a"/><stop offset="0.6" stop-color="#16324a"/><stop offset="1" stop-color="#0a1622"/>
+    </radialGradient>
+    <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a3a55"/><stop offset="1" stop-color="#0a1a2a"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="260" fill="#08080c"/>
+  <circle cx="200" cy="120" r="86" fill="url(#eg)" stroke="#c9a227" stroke-width="1.6"/>
+  <g fill="none" stroke="#e8c766" stroke-width="1" opacity="0.75">
+    <ellipse cx="200" cy="120" rx="86" ry="30"/>
+    <ellipse cx="200" cy="120" rx="40" ry="86"/>
+    <path d="M114,120 L286,120"/>
+  </g>
+  <g fill="#2f6a4a" stroke="#c9a227" stroke-width="0.8" opacity="0.9">
+    <path d="M150,70 Q175,60 195,75 Q180,95 155,90 Z"/>
+    <path d="M215,100 Q245,95 255,120 Q235,140 215,130 Z"/>
+    <path d="M145,140 Q165,135 175,155 Q155,170 140,160 Z"/>
+  </g>
+  <path d="M40,225 Q100,205 160,225 Q220,245 280,225 Q340,205 380,225 L380,255 L40,255 Z" fill="url(#wg)" stroke="#8a6d14" stroke-width="1"/>
+  <g stroke="#7cc7e8" stroke-width="1" opacity="0.6" fill="none">
+    <path d="M60,235 Q80,230 100,235"/><path d="M240,238 Q260,233 280,238"/><path d="M320,232 Q340,227 360,232"/>
+  </g>
+  <g fill="#f5eeda" opacity="0.7">
+    <circle cx="50" cy="40" r="1.2"/><circle cx="348" cy="46" r="1.3"/><circle cx="90" cy="70" r="1"/>
+  </g>
+</svg>
