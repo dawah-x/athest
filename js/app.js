@@ -99,7 +99,7 @@
       body = `<div class="slide-grid"><div class="slide-text">${body}</div></div>`;
     }
 
-    return `<p class="slide-kicker">${kicker} · স্লাইড ${bn(idx + 1)}/${bn(topic.slides.length)}</p>
+    return `<p class="slide-kicker type-${slide.type}">${kicker} · স্লাইড ${bn(idx + 1)}/${bn(topic.slides.length)}</p>
       <h3>${slide.heading}</h3>
       ${body}`;
   }
@@ -119,11 +119,26 @@
   }
 
   /* ---------- Home ---------- */
+  function animateCount(el, target) {
+    const dur = 900;
+    const t0 = performance.now();
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = bn(Math.round(target * eased));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
   function renderHome() {
     $("#heroStats").innerHTML = `
-      <div class="stat-chip"><b>${bn(BOOKS.length)}</b><span>বই</span></div>
-      <div class="stat-chip"><b>${bn(totalTopics())}</b><span>টপিকস</span></div>
-      <div class="stat-chip"><b>${bn(totalSlides())}</b><span>স্লাইড</span></div>`;
+      <div class="stat-chip"><b data-count="${BOOKS.length}">${bn(0)}</b><span>বই</span></div>
+      <div class="stat-chip"><b data-count="${totalTopics()}">${bn(0)}</b><span>টপিকস</span></div>
+      <div class="stat-chip"><b data-count="${totalSlides()}">${bn(0)}</b><span>স্লাইড</span></div>`;
+    $$("#heroStats b[data-count]").forEach((el) =>
+      animateCount(el, +el.dataset.count)
+    );
 
     $("#bookGrid").innerHTML = BOOKS.map(
       (b, i) => `
@@ -198,7 +213,7 @@
         <button class="slide-row" data-slide="${si}">
           <span class="slide-no">${bn(si + 1)}</span>
           <span class="slide-row-body">
-            <span class="slide-type">${SLIDE_TYPE_LABEL[s.type] || "স্লাইড"}</span>
+            <span class="slide-type type-${s.type}">${SLIDE_TYPE_LABEL[s.type] || "স্লাইড"}</span>
             <h4>${s.heading}</h4>
             <p>${slidePreviewText(s)}</p>
           </span>
@@ -348,8 +363,8 @@
     const results = [];
     BOOKS.forEach((b, bi) =>
       b.topics.forEach((t, ti) => {
-        const hay = `${t.title} ${t.source} ${t.slides.map((s) => s.heading).join(" ")}`;
-        if (hay.includes(q)) results.push({ b, bi, t, ti });
+        const hay = `${t.title} ${t.source} ${t.slides.map((s) => s.heading).join(" ")}`.toLowerCase();
+        if (hay.includes(q.toLowerCase())) results.push({ b, bi, t, ti });
       })
     );
 
@@ -413,6 +428,11 @@
   });
   $("#searchInput").addEventListener("keydown", (e) => {
     if (e.key === "Enter") runSearch(e.target.value);
+    if (e.key === "Escape") {
+      e.target.value = "";
+      showView("#view-home");
+      e.target.blur();
+    }
   });
 
   /* Keyboard navigation */
@@ -429,6 +449,15 @@
     }
     if (!presentOpen || overviewOpen || overviewGridOpen) return;
 
+    if (e.key === "f" || e.key === "F") {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else $("#present").requestFullscreen().catch(() => {});
+      return;
+    }
+    if (e.key === "o" || e.key === "O") {
+      $("#presentOverview").classList.toggle("hidden");
+      return;
+    }
     if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
       e.preventDefault();
       nextSlide();
@@ -460,6 +489,11 @@
   // হেডারে স্ক্রল ছায়া
   window.addEventListener("scroll", () => {
     $("#siteHeader").classList.toggle("scrolled", window.scrollY > 10);
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - doc.clientHeight;
+    const pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+    const bar = $("#scrollProgress");
+    if (bar) bar.style.width = pct + "%";
   }, { passive: true });
 
   // স্ক্রল রিভিল অ্যানিমেশন
