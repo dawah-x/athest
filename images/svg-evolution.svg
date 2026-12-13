@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+  <defs><linearGradient id="evk" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0a0a10"/><stop offset="1" stop-color="#12100a"/>
+  </linearGradient></defs>
+  <rect width="400" height="260" fill="url(#evk)"/>
+  <g fill="none" stroke="#8a6d14" stroke-width="2" stroke-linecap="round">
+    <path d="M200,235 L200,180"/>
+    <path d="M200,180 Q200,150 160,135 Q130,124 125,100"/>
+    <path d="M200,180 Q200,150 240,135 Q270,124 275,100"/>
+    <path d="M160,135 Q150,115 155,95"/>
+    <path d="M240,135 Q250,115 245,95"/>
+    <path d="M125,100 Q118,82 125,64"/>
+    <path d="M275,100 Q282,82 275,64"/>
+    <path d="M155,95 Q148,80 152,66"/>
+    <path d="M245,95 Q252,80 248,66"/>
+  </g>
+  <g fill="#171410" stroke="#c9a227" stroke-width="1.4">
+    <circle cx="125" cy="58" r="8"/><circle cx="275" cy="58" r="8"/>
+    <circle cx="152" cy="60" r="7"/><circle cx="248" cy="60" r="7"/>
+    <circle cx="155" cy="89" r="7"/><circle cx="245" cy="89" r="7"/>
+  </g>
+  <circle cx="200" cy="235" r="9" fill="#e8c766"/>
+  <g stroke="#e0655a" stroke-width="2.4" stroke-linecap="round">
+    <line x1="178" y1="170" x2="222" y2="198"/><line x1="222" y1="170" x2="178" y2="198"/>
+  </g>
+  <g fill="#f5eeda" opacity="0.7">
+    <circle cx="54" cy="46" r="1.2"/><circle cx="348" cy="42" r="1.3"/><circle cx="60" cy="210" r="1"/><circle cx="344" cy="214" r="1"/>
+  </g>
+</svg>
