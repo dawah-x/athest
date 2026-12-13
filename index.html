@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>দাওয়াত স্লাইড লাইব্রেরি — নাস্তিক ও বিধর্মীদের সাথে বিতর্কের প্রস্তুতি</title>
 <meta name="description" content="তিনটি বই থেকে সংগৃহীত টপিকস ও স্লাইড — নাস্তিক ও বিধর্মীদের সাথে ইসলাম নিয়ে আলোচনার জন্য ব্যক্তিগত প্রস্তুতি।">
+<meta name="theme-color" content="#07070a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307070a'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9a227'%3E%E2%96%8A%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Noto+Serif+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -22,6 +24,7 @@
         <span class="brand-sub">বিতর্ক প্রস্তুতি · ব্যক্তিগত সংগ্রহ</span>
       </span>
     </button>
+    <div class="scroll-progress" id="scrollProgress"></div>
     <div class="header-actions">
       <div class="search-box">
         <span class="search-icon">⌕</span>
@@ -43,7 +46,7 @@
       <div class="hero-content">
         <p class="hero-eyebrow">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
         <h1>নাস্তিক ও বিধর্মীদের সাথে<br><span class="gold">ইসলাম নিয়ে আলোচনার</span> প্রস্তুতি</h1>
-        <p class="hero-desc">তিনটি বই থেকে সংগৃহীত টপিকস — প্রতিটি টপিকের নিচে ধাপে ধাপে সাজানো স্লাইড, যাতে আপনি আলোচনার সময় এক স্লাইড থেকে আরেক স্লাইডে গিয়ে যুক্তি তুলে ধরতে পারেন।</p>
+        <p class="hero-desc">চারটি বই থেকে সংগৃহীত টপিকস — ঈশ্বরের অস্তিত্বের প্রমাণ, প্রতিবাদীদের জবাব, তুলনামূলক ধর্মতত্ত্ব ও ইসলাম ও বিজ্ঞান। প্রতিটি টপিকে ধাপে ধাপে সাজানো স্লাইড, যাতে আলোচনার সময় এক স্লাইড থেকে আরেক স্লাইডে গিয়ে যুক্তি তুলে ধরতে পারেন।</p>
         <div class="hero-stats" id="heroStats"></div>
       </div>
       <div class="hero-mosque" aria-hidden="true">
@@ -72,7 +75,7 @@
       <div class="howto-card reveal">
         <div class="howto-icon">📚</div>
         <h4>১. বই ও টপিকস বাছুন</h4>
-        <p>তিনটি বই থেকে আলোচনার বিষয় অনুযায়ী টপিকস বেছে নিন — নাস্তিকতা, তুলনামূলক ধর্মতত্ত্ব অথবা বিজ্ঞান।</p>
+        <p>চারটি বই থেকে আলোচনার বিষয় অনুযায়ী টপিকস বেছে নিন — ঈশ্বর-প্রমাণ, প্রতিবাদীদের জবাব, তুলনামূলক ধর্মতত্ত্ব কিংবা বিজ্ঞান।</p>
       </div>
       <div class="howto-card reveal">
         <div class="howto-icon">▶️</div>
@@ -166,7 +169,7 @@
     <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
     <div class="present-meta">
       <span id="slideCounter"></span>
-      <span class="present-hint">← → কী-বোর্ড · Esc বন্ধ</span>
+      <span class="present-hint">← → স্লাইড · F পূর্ণ পর্দা · O তালিকা · Esc বন্ধ</span>
     </div>
   </div>
   <div class="present-overview hidden" id="presentOverview">
@@ -184,6 +187,7 @@
 <script src="js/data-book3.js"></script>
   <script src="js/data-args1.js"></script>
   <script src="js/data-args2.js"></script>
+  <script src="js/book-god.js"></script>
   <script src="js/expand-b1-core.js"></script>
   <script src="js/expand-b2.js"></script>
   <script src="js/expand-b3.js"></script>
@@ -192,7 +196,14 @@
   <script src="js/expand-more-args.js"></script>
   <script src="js/expand-more-b23.js"></script>
   <script src="js/expand-topup.js"></script>
-  <script src="js/expand-final.js"></script>
-  <script src="js/app.js"></script>
+    <script src="js/expand-final.js"></script>
+    <script src="js/expand-life-god.js"></script>
+    <script src="js/expand-life-godargs.js"></script>
+    <script src="js/expand-life-op.js"></script>
+    <script src="js/expand-life-cs.js"></script>
+    <script src="js/expand-topup2.js"></script>
+    <script src="js/expand-topup3.js"></script>
+    <script src="js/final-fix.js"></script>
+    <script src="js/app.js"></script>
 </body>
 </html>

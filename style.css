@@ -809,6 +809,244 @@ b, strong { color: var(--gold-2); font-weight: 600; }
 .footer-ornament { color: var(--gold); font-size: 22px; opacity: 0.7; }
 .site-footer p { color: var(--muted-2); font-size: 13.5px; margin-top: 10px; max-width: 760px; margin-inline: auto; }
 
+/* ============================================================
+   v4 — পেশাদার পলিশ: ফোকাস, মাইক্রো-ইন্টার‌্যাকশন,
+   স্লাইড-টাইপ রঙ, স্ক্রল-প্রগ্রেস, মোশন-নিরাপত্তা
+   ============================================================ */
+
+/* ---------- Focus visibility (keyboard a11y) ---------- */
+:focus-visible {
+  outline: 2px solid var(--gold-2);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.btn:focus-visible, .book-card:focus-visible, .topic-card:focus-visible,
+.slide-row:focus-visible, .nav-arrow:focus-visible, .ov-chip:focus-visible,
+.ov-slide-thumb:focus-visible { outline-offset: 2px; }
+button:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
+
+/* ---------- View entrance ---------- */
+.view { animation: viewIn 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes viewIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Header: gold hairline + scroll progress ---------- */
+.site-header { position: sticky; }
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--gold-3), var(--gold-2), var(--gold));
+  box-shadow: 0 0 8px rgba(232, 199, 102, 0.55);
+  transition: width 0.12s linear;
+  z-index: 2;
+}
+.site-header.scrolled { border-bottom-color: rgba(201, 162, 39, 0.35); }
+.brand { transition: opacity 0.2s; }
+.brand:hover .brand-mark { transform: rotate(12deg); }
+.brand-mark { display: inline-block; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+.search-box { transition: border-color 0.2s, box-shadow 0.2s; }
+.search-box:focus-within { box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.14); }
+
+/* ---------- Hero: eyebrow lines + animated entrance ---------- */
+.hero-eyebrow { position: relative; display: inline-block; padding: 0 34px; }
+.hero-eyebrow::before, .hero-eyebrow::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+.hero-eyebrow::before { left: 0; }
+.hero-eyebrow::after { right: 0; transform: scaleX(-1); }
+.hero-content > * { animation: heroUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-content > *:nth-child(1) { animation-delay: 0.05s; }
+.hero-content > *:nth-child(2) { animation-delay: 0.15s; }
+.hero-content > *:nth-child(3) { animation-delay: 0.25s; }
+.hero-content > *:nth-child(4) { animation-delay: 0.35s; }
+@keyframes heroUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: none; }
+}
+.stat-chip {
+  border-top: 2px solid rgba(201, 162, 39, 0.55);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.stat-chip:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold-2);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+}
+.stat-chip b { font-variant-numeric: tabular-nums; }
+
+/* ---------- Book card: accent bar + badge ---------- */
+.book-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--book-accent, var(--gold)), transparent 75%);
+  opacity: 0.85;
+}
+.book-num {
+  display: inline-block;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  padding: 3px 12px;
+}
+.book-card:hover .book-cta { letter-spacing: 0.02em; }
+.book-cta { transition: letter-spacing 0.25s ease; }
+
+/* ---------- Topic card: left rail on hover ---------- */
+.topic-card { position: relative; overflow: hidden; }
+.topic-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12%;
+  height: 76%;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--gold-2), var(--gold-3));
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.topic-card:hover::before { transform: scaleY(1); }
+.topic-card:hover h3 { color: var(--gold-2); }
+.topic-card h3 { transition: color 0.22s; }
+
+/* ---------- Slide rows: type color rail ---------- */
+.slide-row { position: relative; overflow: hidden; }
+.slide-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 3px;
+  background: var(--line-2);
+  transition: background 0.2s;
+}
+.slide-row:hover::before { background: var(--gold); }
+.slide-row .slide-no { transition: background 0.2s, border-color 0.2s, color 0.2s; }
+.slide-row:hover .slide-no {
+  background: rgba(201, 162, 39, 0.14);
+  border-color: var(--gold);
+}
+
+/* স্লাইড-টাইপ রঙ — তালিকা ও উপস্থাপন দুটোতেই */
+.slide-type, .slide-kicker { transition: color 0.2s; }
+.slide-type.type-verse, .slide-kicker.type-verse { color: #7fc7a4; }
+.slide-type.type-qa, .slide-kicker.type-qa { color: #e58b80; }
+.slide-type.type-compare, .slide-kicker.type-compare { color: #8ab4e8; }
+.slide-type.type-quote, .slide-kicker.type-quote { color: #d9a7e0; }
+.slide-type.type-conclusion, .slide-kicker.type-conclusion { color: var(--gold-2); }
+
+/* ---------- Buttons: consistent professional states ---------- */
+.btn { position: relative; overflow: hidden; }
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.35), transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.55s ease;
+}
+.btn-primary:hover::after { transform: translateX(120%); }
+
+/* ---------- Section titles: gold divider ---------- */
+.section-title h2 { position: relative; display: inline-block; padding-bottom: 12px; }
+.section-title h2::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 56px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+/* ---------- Presentation: stage backdrop + card accent ---------- */
+.present-stage {
+  background:
+    radial-gradient(900px 480px at 50% 42%, rgba(201, 162, 39, 0.06), transparent 68%),
+    radial-gradient(ellipse at 50% 120%, rgba(201, 162, 39, 0.05), transparent 55%);
+}
+.slide-card { animation-duration: 0.42s; }
+.slide-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 20px 20px 0 0;
+  background: linear-gradient(90deg, var(--gold-3), var(--gold-2), var(--gold-3));
+  opacity: 0.75;
+  pointer-events: none;
+}
+.slide-card.conclusion-card::after { opacity: 1; box-shadow: 0 0 14px rgba(232, 199, 102, 0.5); }
+.nav-arrow {
+  background: rgba(22, 22, 31, 0.85);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+.nav-arrow:hover:not(:disabled) { box-shadow: 0 10px 26px rgba(201, 162, 39, 0.35); }
+.progress-bar { position: relative; overflow: hidden; }
+.progress-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: translateX(-100%);
+  animation: progressSheen 2.4s ease-in-out infinite;
+}
+@keyframes progressSheen {
+  0% { transform: translateX(-100%); }
+  55%, 100% { transform: translateX(220%); }
+}
+.present-meta span { font-variant-numeric: tabular-nums; }
+
+/* ---------- Modal: scale-in ---------- */
+.modal-panel { animation: modalIn 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Footer: ornament divider ---------- */
+.site-footer { position: relative; }
+.site-footer::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, 70%);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+/* ---------- Motion safety ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html { scroll-behavior: auto; }
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
   .slide-grid.has-img { grid-template-columns: 1fr; }
