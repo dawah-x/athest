@@ -109,6 +109,10 @@
       body += `<div class="qa-answer">
         <p class="qa-label">✅ জবাব</p>${ans}
       </div>`;
+      const oppIdx = BOOKS.findIndex((b) => b.id === "opponents-response");
+      if (oppIdx >= 0 && BOOKS.indexOf(currentBook) !== oppIdx) {
+        body += `<a href="#" class="qa-more" data-open-book="${oppIdx}">এই আপত্তির আরও জবাব: ${BOOKS[oppIdx].title} →</a>`;
+      }
     } else if (slide.type === "compare") {
       body += `<div class="compare-grid">
         <div class="compare-col">
@@ -247,7 +251,7 @@
   function renderHome() {
     $("#heroStats").innerHTML = `
       <div class="stat-chip"><b data-count="${BOOKS.length}">${bn(0)}</b><span>বই</span></div>
-      <div class="stat-chip"><b data-count="${totalTopics()}">${bn(0)}</b><span>টপিকস</span></div>
+      <div class="stat-chip"><b data-count="${totalTopics()}">${bn(0)}</b><span>টপিক</span></div>
       <div class="stat-chip"><b data-count="${totalSlides()}">${bn(0)}</b><span>স্লাইড</span></div>`;
     $$("#heroStats b[data-count]").forEach((el) =>
       animateCount(el, +el.dataset.count)
@@ -262,10 +266,10 @@
         <p class="book-sub">${b.subtitle}</p>
         <p class="book-desc">${b.description}</p>
         <div class="book-meta">
-          <span class="meta-pill">${bn(b.topics.length)}টি টপিকস</span>
+          <span class="meta-pill">${bn(b.topics.length)}টি টপিক</span>
           <span class="meta-pill">${bn(b.topics.reduce((a, t) => a + t.slides.length, 0))}টি স্লাইড</span>
         </div>
-        <span class="book-cta">টপিকস দেখুন →</span>
+        <span class="book-cta">টপিক দেখুন →</span>
       </button>`
     ).join("");
 
@@ -288,6 +292,7 @@
   function openBook(i) {
     currentBook = BOOKS[i];
     $("#bookEyebrow").textContent = `${currentBook.num} · ${currentBook.subtitle}`;
+    $("#bookCrumb").textContent = currentBook.title;
     $("#bookTitle").textContent = currentBook.title;
     $("#bookDesc").textContent = currentBook.description;
 
@@ -295,7 +300,7 @@
       .map(
         (t, ti) => `
         <button class="topic-card" data-topic="${ti}">
-          <span class="topic-index">টপিকস ${bn(ti + 1)}</span>
+          <span class="topic-index">টপিক ${bn(ti + 1)}</span>
           <h3>${t.title}</h3>
           <p class="topic-source">${t.source}</p>
           <div class="topic-meta">
@@ -316,7 +321,9 @@
   function openTopic(ti, startSlide) {
     currentTopic = currentBook.topics[ti];
     currentSlide = startSlide || 0;
-    $("#topicEyebrow").textContent = `${currentBook.title} · টপিকস ${bn(ti + 1)}`;
+    $("#topicEyebrow").textContent = `${currentBook.title} · টপিক ${bn(ti + 1)}/${bn(currentBook.topics.length)}`;
+    $("#crumbBook").textContent = currentBook.title;
+    $("#topicCrumb").textContent = currentTopic.title;
     $("#topicTitle").textContent = currentTopic.title;
     $("#topicSource").textContent = currentTopic.source;
 
@@ -346,7 +353,12 @@
     currentSlide = slideIdx || 0;
     $("#present").classList.remove("hidden");
     document.body.style.overflow = "hidden";
-    $("#presentTopic").textContent = currentTopic.title;
+    const bookIdx = BOOKS.indexOf(currentBook);
+    const topicNo =
+      BOOKS.slice(0, bookIdx).reduce((a, b) => a + b.topics.length, 0) +
+      currentBook.topics.indexOf(currentTopic) +
+      1;
+    $("#presentTopic").textContent = `${currentTopic.title} · টপিক ${bn(topicNo)}/${bn(totalTopics())}`;
     renderSlide("next");
     renderPresentOverview();
   }
@@ -518,10 +530,10 @@
       })
     );
 
-    $("#searchTitle").textContent = `“${q}” — ${bn(results.length)}টি টপিকস পাওয়া গেছে`;
+    $("#searchTitle").textContent = `“${q}” — ${bn(results.length)}টি টপিক পাওয়া গেছে`;
     $("#searchDesc").textContent =
       results.length > 0
-        ? "টপিকসে ক্লিক করে স্লাইডগুলো দেখুন"
+        ? "টপিকে ক্লিক করে স্লাইডগুলো দেখুন"
         : "অন্য কোনো শব্দ দিয়ে খুঁজুন";
     $("#searchGrid").innerHTML = results
       .map(
@@ -583,9 +595,15 @@
   $("#brandBtn").addEventListener("click", () => showView("#view-home"));
   $("#overviewBtn").addEventListener("click", openOverview);
   $$("[data-back]").forEach((el) =>
-    el.addEventListener("click", () => showView("#view-home"))
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      showView("#view-home");
+    })
   );
-  $("#topicBackBtn").addEventListener("click", () => showView("#view-book"));
+  $("#crumbBook").addEventListener("click", (e) => {
+    e.preventDefault();
+    showView("#view-book");
+  });
   $("#presentBtn").addEventListener("click", () => startPresentation(0));
   $("#printBtn").addEventListener("click", printTopic);
 
@@ -601,8 +619,15 @@
   });
   $("#noteToggleBtn").addEventListener("click", toggleNotes);
 
-  /* crossRefs লিংক → সংশ্লিষ্ট টপিক খুলুন */
+  /* আপত্তি-স্লাইডের বই-লিংক → প্রতিবাদীদের জবাব বই খুলুন */
   $("#slideCard").addEventListener("click", (e) => {
+    const bookLink = e.target.closest("[data-open-book]");
+    if (bookLink) {
+      e.preventDefault();
+      exitPresentation();
+      openBook(+bookLink.dataset.openBook);
+      return;
+    }
     const link = e.target.closest("[data-xref]");
     if (!link) return;
     e.preventDefault();
