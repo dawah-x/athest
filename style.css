@@ -1891,3 +1891,87 @@ body { font-size: 16.5px; }
 @media print {
   .ann-overlay, .present-fabs, .ann-toolbar { display: none !important; }
 }
+
+/* ============================================================
+   প্রবাহিত অনুচ্ছেদ ফরম্যাট — হেডলাইনের নিচে বিস্তারিত ব্যাখ্যা
+   ============================================================ */
+.slide-prose { margin-top: 4px; }
+.slide-prose p {
+  font-size: clamp(16.5px, 1.9vw, 21.5px);
+  line-height: 2.12;
+  text-align: justify;
+  text-justify: inter-word;
+  color: var(--text);
+  opacity: 0.97;
+  margin: 0;
+}
+.slide-prose p + p { margin-top: 14px; }
+@media (max-width: 640px) {
+  .slide-prose p { text-align: left; line-height: 1.95; }
+}
+
+/* ============================================================
+   ছবি ওয়্যারিং — কভার, অর্নামেন্ট, ডায়াগ্রাম, হিরো ছবি
+   ============================================================ */
+.hero-photo {
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 100%; height: 240px;
+  object-fit: cover;
+  opacity: 0.4;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.95), transparent);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.95), transparent);
+}
+.footer-strip {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: 36px;
+  object-fit: cover;
+  opacity: 0.55;
+  margin: 2px auto 14px;
+  border-radius: 8px;
+}
+.book-cover {
+  display: block;
+  width: 100%;
+  height: 104px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  opacity: 0.92;
+  border: 1px solid var(--line);
+}
+.topic-cover {
+  display: block;
+  width: 100%;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 9px;
+  margin-bottom: 10px;
+  opacity: 0.88;
+}
+.slide-orn {
+  position: absolute;
+  top: 10px; right: 12px;
+  width: 104px; height: 104px;
+  opacity: 0.14;
+  pointer-events: none;
+  user-select: none;
+}
+.howto-icon img { display: block; }
+#presentOverview {
+  background-image: url("images/gen/pattern-002.svg");
+  background-size: 320px;
+  background-color: var(--bg-2);
+}
+#view-book .page-head {
+  background-size: auto 100%;
+  background-repeat: repeat-x;
+  background-position: center;
+  background-color: rgba(7, 7, 10, 0.55);
+  background-blend-mode: multiply;
+  border-radius: 14px;
+}
