@@ -18,13 +18,45 @@
     qa: "আপত্তি ও জবাব",
     compare: "তুলনা",
     quote: "উক্তি",
-    conclusion: "উপসংহার"
+    conclusion: "উপসংহার",
+    intro: "রোডম্যাপ",
+    refs: "উৎস তালিকা",
+    stat: "সংখ্যা",
+    timeline: "ইতিহাসের ধারা",
+    objections: "প্রত্যাশিত প্রশ্ন"
   };
+
+  /* টপিক-আইডি → শিরোনাম ম্যাপ (crossRefs লিংকের জন্য) */
+  const TOPIC_INDEX = {};
+  function topicTitleById(id) {
+    if (!(id in TOPIC_INDEX)) {
+      TOPIC_INDEX[id] = "";
+      BOOKS.forEach((b) =>
+        b.topics.forEach((t) => {
+          if (t.id === id) TOPIC_INDEX[id] = t.title;
+        })
+      );
+    }
+    return TOPIC_INDEX[id];
+  }
+
+  /* আরবি ব্লক — আরবি টেক্সট + উচ্চারণ + অনুবাদ + রেফারেন্স */
+  function arabicBlock(a, withTranslation) {
+    if (!a || !a.text) return "";
+    return `<div class="arabic-box">
+      <p class="arabic-text" dir="rtl" lang="ar">${a.text}</p>
+      ${a.translit ? `<p class="arabic-translit">উচ্চারণ (আনুমানিক): ${a.translit}</p>` : ""}
+      ${withTranslation && a.translation ? `<p class="arabic-translation">${a.translation}</p>` : ""}
+      ${a.ref ? `<p class="arabic-ref">— ${a.ref}</p>` : ""}
+      ${a.grade ? `<p class="arabic-grade">গ্রেড/তাখরিজ: ${a.grade}</p>` : ""}
+    </div>`;
+  }
 
   /* ---------- State ---------- */
   let currentBook = null;
   let currentTopic = null;
   let currentSlide = 0;
+  let notesVisible = false;
 
   /* ---------- Stats ---------- */
   function totalTopics() {
@@ -42,6 +74,9 @@
     const kicker = SLIDE_TYPE_LABEL[slide.type] || "স্লাইড";
     let body = "";
 
+    /* আরবি ব্লক — verse হলে অনুবাদ আলাদা লাইনে নয় (verse-textই অনুবাদ) */
+    if (slide.arabic) body += arabicBlock(slide.arabic, slide.type !== "verse");
+
     if (slide.type === "verse") {
       body += `<div class="verse-box">
         <p class="verse-text">${slide.text}</p>
@@ -50,6 +85,19 @@
       if (slide.points) {
         body += `<ul class="slide-points">${slide.points.map((p) => `<li>${p}</li>`).join("")}</ul>`;
       }
+    } else if (slide.type === "refs") {
+      body += `<ul class="slide-points">${(slide.refs || [])
+        .map((r) => `<li><b>${esc(r.book || "")}</b>${r.author ? " — " + esc(r.author) : ""}${r.page ? ", " + esc(r.page) : ""}</li>`)
+        .join("")}</ul>`;
+      if (slide.points) {
+        body += `<ul class="slide-points">${slide.points.map((p) => `<li>${p}</li>`).join("")}</ul>`;
+      }
+    } else if (slide.type === "stat") {
+      const st = (slide.stats && slide.stats[0]) || null;
+      if (st) {
+        body += `<div class="big-stat"><b>${esc(String(st.value))}${st.unit ? " " + esc(st.unit) : ""}</b><span>${esc(st.label || "")}</span></div>`;
+      }
+      body += `<ul class="slide-points">${(slide.points || []).map((p) => `<li>${p}</li>`).join("")}</ul>`;
     } else if (slide.type === "qa") {
       body += `<div class="qa-question">
         <p class="qa-label">❓ প্রতিপক্ষের আপত্তি</p>
@@ -84,14 +132,67 @@
       body += `<ul class="slide-points">${(slide.points || []).map((p) => `<li>${p}</li>`).join("")}</ul>`;
     }
 
-    if (slide.note) {
-      body += `<div class="slide-note"><b>বলার সময় মনে রাখুন:</b> ${slide.note}</div>`;
-    }
+    /* স্ক্রিন-টিয়ার: দাবি → প্রমাণ → উদাহরণ → সূত্র → বিস্তারিত (নোট নয়) */
+    const claimHtml = slide.claim ? `<p class="slide-claim">${slide.claim}</p>` : "";
+
+    const statRow =
+      slide.stats && slide.stats.length
+        ? `<div class="stat-row">${slide.stats
+            .map(
+              (s) =>
+                `<span class="stat-chip-sm"><b>${esc(String(s.value))}</b>${s.unit ? " " + esc(s.unit) : ""}<i>${esc(s.label || "")}${s.source ? " · " + esc(s.source) : ""}</i></span>`
+            )
+            .join("")}</div>`
+        : "";
+
+    const analogyHtml = slide.analogy
+      ? `<div class="analogy-box"><b>দৃষ্টান্ত: ${esc(slide.analogy.title)}</b><p>${slide.analogy.text}</p>${slide.analogy.limit ? `<p class="analogy-limit"><b>সীমা:</b> ${slide.analogy.limit}</p>` : ""}</div>`
+      : "";
+
+    const refsList = slide.refs || [];
+    const refsShort = refsList
+      .map((r) => [r.book, r.author, r.page].filter(Boolean).join(" — "))
+      .join("; ");
+    const refsLine = refsShort ? `<p class="slide-refs-line">▸ উৎস: ${refsShort}</p>` : "";
+
+    const glossaryHtml = (slide.glossary || [])
+      .map((g) => `<li><b>${esc(g.term)}</b> — ${esc(g.meaning)}</li>`)
+      .join("");
+    const crossRefsHtml = (slide.crossRefs || [])
+      .map(
+        (x) =>
+          `<a href="#" class="xref-link" data-xref="${esc(x.id)}">${esc(x.title || topicTitleById(x.id) || x.id)} →</a>`
+      )
+      .join(" ");
+
+    const detailsHtml =
+      slide.fallback || refsList.length || glossaryHtml || crossRefsHtml
+        ? `<details class="slide-details">
+            <summary>বিস্তারিত ও উৎস</summary>
+            <div class="slide-details-body">
+              ${slide.fallback ? `<p class="slide-fallback"><b>যদি না মানে:</b> ${slide.fallback}</p>` : ""}
+              ${
+                refsList.length
+                  ? `<ul class="slide-refs">${refsList
+                      .map(
+                        (r) =>
+                          `<li>${[r.book, r.author, r.page].filter(Boolean).join(" — ")}${r.edition && r.edition !== "—" ? ` · ${esc(r.edition)}` : ""}${r.url ? ` · <a href="${esc(r.url)}" target="_blank" rel="noopener">লিংক</a>` : ""}</li>`
+                      )
+                      .join("")}</ul>`
+                  : ""
+              }
+              ${glossaryHtml ? `<div class="slide-glossary"><b>শব্দার্থ:</b><ul>${glossaryHtml}</ul></div>` : ""}
+              ${crossRefsHtml ? `<p class="slide-xrefs"><b>সম্পর্কিত:</b> ${crossRefsHtml}</p>` : ""}
+            </div>
+          </details>`
+        : "";
+
+    body = `${claimHtml}${body}${statRow}${analogyHtml}${refsLine}${detailsHtml}`;
 
     // ছবি থাকলে কনটেন্টের পাশে দেখান
     if (slide.image) {
       const fig = `<figure class="slide-figure">
-        <img src="${esc(slide.image)}" alt="${esc(slide.heading)}" loading="lazy">
+        <img src="${esc(slide.image)}" alt="${esc(slide.alt || slide.heading)}" loading="lazy">
         ${slide.caption ? `<figcaption>${esc(slide.caption)}</figcaption>` : ""}
       </figure>`;
       body = `<div class="slide-grid has-img"><div class="slide-text">${body}</div>${fig}</div>`;
@@ -108,7 +209,15 @@
     if (slide.type === "verse" || slide.type === "quote") return slide.text;
     if (slide.type === "qa") return slide.question;
     if (slide.type === "compare") return `${slide.leftTitle} বনাম ${slide.rightTitle}`;
-    return (slide.points && slide.points[0]) || slide.heading;
+    if (slide.type === "refs" && slide.refs && slide.refs[0])
+      return slide.refs[0].book || slide.heading;
+    if (slide.type === "stat" && slide.stats && slide.stats[0])
+      return `${slide.stats[0].value} ${slide.stats[0].label || ""}`.trim();
+    return (
+      (slide.points && slide.points[0]) ||
+      slide.claim ||
+      slide.heading
+    );
   }
 
   /* ---------- Views ---------- */
@@ -256,14 +365,31 @@
     $("#prevSlide").disabled = currentSlide === 0;
     $("#nextSlide").disabled = currentSlide === currentTopic.slides.length - 1;
 
+    updateNoteDisplay();
+    renderPresentOverview();
+  }
+
+  /* স্পিকার নোট: ডিফল্ট লুকানো, শুধু বক্তা N চাপলে দেখেন — দর্শক কখনো দেখে না */
+  function updateNoteDisplay() {
     const note = $("#presentNote");
-    if (slide.note) {
-      note.innerHTML = `<b>বলার সময় মনে রাখুন:</b> ${slide.note}`;
+    if (!note || !currentTopic) return;
+    const slide = currentTopic.slides[currentSlide];
+    const parts = [];
+    if (slide.note) parts.push(`<b>বলার সময় মনে রাখুন:</b> ${slide.note}`);
+    if (slide.transition) parts.push(`<b>→ সেতু:</b> ${slide.transition}`);
+    if (notesVisible && parts.length) {
+      note.innerHTML = parts.join("<br>");
       note.classList.remove("hidden");
     } else {
       note.classList.add("hidden");
     }
-    renderPresentOverview();
+    const btn = $("#noteToggleBtn");
+    if (btn) btn.classList.toggle("active", notesVisible);
+  }
+
+  function toggleNotes() {
+    notesVisible = !notesVisible;
+    updateNoteDisplay();
   }
 
   function nextSlide() {
@@ -322,7 +448,9 @@
               ${t.slides
                 .map(
                   (s, si) =>
-                    `<button class="ov-chip" data-book="${bi}" data-topic="${ti}" data-slide="${si}">${bn(si + 1)}. ${s.heading}</button>`
+                    `<button class="ov-chip" data-book="${bi}" data-topic="${ti}" data-slide="${si}">${bn(si + 1)}. ${s.heading}${
+                      s.claim ? `<small class="ov-claim">${s.claim}</small>` : ""
+                    }</button>`
                 )
                 .join("")}
             </div>
@@ -363,7 +491,24 @@
     const results = [];
     BOOKS.forEach((b, bi) =>
       b.topics.forEach((t, ti) => {
-        const hay = `${t.title} ${t.source} ${t.slides.map((s) => s.heading).join(" ")}`.toLowerCase();
+        const hay = `${t.title} ${t.source} ${t.slides
+          .map((s) =>
+            [
+              s.heading,
+              s.claim,
+              s.note,
+              s.fallback,
+              (s.refs || [])
+                .map((r) => [r.book, r.author, r.page].filter(Boolean).join(" "))
+                .join(" "),
+              s.arabic
+                ? `${s.arabic.translation || ""} ${s.arabic.ref || ""}`
+                : ""
+            ]
+              .filter(Boolean)
+              .join(" ")
+          )
+          .join(" ")}`.toLowerCase();
         if (hay.includes(q.toLowerCase())) results.push({ b, bi, t, ti });
       })
     );
@@ -397,6 +542,38 @@
     showView("#view-search");
   }
 
+  /* ---------- Print / PDF: পুরো টপিক এক ডেকে, details খোলা অবস্থায় ---------- */
+  function printTopic() {
+    if (!currentTopic) return;
+    const deck = $("#printDeck");
+    deck.innerHTML =
+      `<header class="print-head">
+        <p class="print-eyebrow">${currentBook ? currentBook.title : ""}</p>
+        <h2>${currentTopic.title}</h2>
+        <p>${currentTopic.source || ""}</p>
+      </header>` +
+      currentTopic.slides
+        .map(
+          (s, i) =>
+            `<section class="print-slide">
+              <h4><span class="print-no">${bn(i + 1)}</span> ${s.heading} <em>${SLIDE_TYPE_LABEL[s.type] || "স্লাইড"}</em></h4>
+              ${slideInnerHTML(s, currentTopic, i)}
+            </section>`
+        )
+        .join("");
+    deck.querySelectorAll("details").forEach((d) => {
+      d.open = true;
+    });
+    deck.querySelectorAll("a").forEach((a) => {
+      a.removeAttribute("href");
+    });
+    window.print();
+  }
+  window.addEventListener("afterprint", () => {
+    const deck = $("#printDeck");
+    if (deck) deck.innerHTML = "";
+  });
+
   /* ---------- Events ---------- */
   $("#brandBtn").addEventListener("click", () => showView("#view-home"));
   $("#overviewBtn").addEventListener("click", openOverview);
@@ -405,6 +582,7 @@
   );
   $("#topicBackBtn").addEventListener("click", () => showView("#view-book"));
   $("#presentBtn").addEventListener("click", () => startPresentation(0));
+  $("#printBtn").addEventListener("click", printTopic);
 
   $("#prevSlide").addEventListener("click", prevSlide);
   $("#nextSlide").addEventListener("click", nextSlide);
@@ -415,6 +593,26 @@
   $("#presentFullscreenBtn").addEventListener("click", () => {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     else $("#present").requestFullscreen().catch(() => {});
+  });
+  $("#noteToggleBtn").addEventListener("click", toggleNotes);
+
+  /* crossRefs লিংক → সংশ্লিষ্ট টপিক খুলুন */
+  $("#slideCard").addEventListener("click", (e) => {
+    const link = e.target.closest("[data-xref]");
+    if (!link) return;
+    e.preventDefault();
+    const id = link.dataset.xref;
+    let found = null;
+    BOOKS.forEach((b, bi) =>
+      b.topics.forEach((t, ti) => {
+        if (t.id === id && !found) found = { bi, ti };
+      })
+    );
+    if (found) {
+      exitPresentation();
+      openBook(found.bi);
+      openTopic(found.ti, 0);
+    }
   });
 
   $$("[data-close]").forEach((el) =>
@@ -456,6 +654,10 @@
     }
     if (e.key === "o" || e.key === "O") {
       $("#presentOverview").classList.toggle("hidden");
+      return;
+    }
+    if (e.key === "n" || e.key === "N") {
+      toggleNotes();
       return;
     }
     if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
