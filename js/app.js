@@ -176,7 +176,7 @@
     const detailsHtml =
       slide.fallback || (!isRefsType && refsList.length) || glossaryHtml || crossRefsHtml
         ? `<details class="slide-details">
-            <summary>বিস্তারিত ও উৎস</summary>
+            <summary>অতিরিক্ত ডিটেলস ও উৎস</summary>
             <div class="slide-details-body">
               ${slide.fallback ? `<p class="slide-fallback"><b>যদি না মানে:</b> ${slide.fallback}</p>` : ""}
               ${
@@ -250,7 +250,7 @@
 
   function renderHome() {
     $("#heroStats").innerHTML = `
-      <div class="stat-chip"><b data-count="${BOOKS.length}">${bn(0)}</b><span>বই</span></div>
+      <div class="stat-chip"><b data-count="${BOOKS.length}">${bn(0)}</b><span>ক্যাটাগরি</span></div>
       <div class="stat-chip"><b data-count="${totalTopics()}">${bn(0)}</b><span>টপিক</span></div>
       <div class="stat-chip"><b data-count="${totalSlides()}">${bn(0)}</b><span>স্লাইড</span></div>`;
     $$("#heroStats b[data-count]").forEach((el) =>
@@ -382,6 +382,8 @@
     $("#nextSlide").disabled = currentSlide === currentTopic.slides.length - 1;
 
     updateNoteDisplay();
+    applyDetailsState();
+    redrawAnn();
     renderPresentOverview();
   }
 
@@ -619,7 +621,7 @@
   });
   $("#noteToggleBtn").addEventListener("click", toggleNotes);
 
-  /* আপত্তি-স্লাইডের বই-লিংক → প্রতিবাদীদের জবাব বই খুলুন */
+  /* আপত্তি-স্লাইডের লিংক → আপত্তি ও প্রতিবাদের জবাব ক্যাটাগরি খুলুন */
   $("#slideCard").addEventListener("click", (e) => {
     const bookLink = e.target.closest("[data-open-book]");
     if (bookLink) {
@@ -742,6 +744,193 @@
   );
   $$(".reveal").forEach((el) => revealObserver.observe(el));
 
+  /* ---------- অ্যানোটেশন: হাইলাইটার ও লেজার (প্রেজেন্টেশনে স্লাইডে আঁকাআঁকি) ---------- */
+  const annColors = ["#ffe066", "#7cf29c", "#6cf0ff", "#ff8fab"];
+  let annTool = null; // null | "highlighter" | "laser"
+  let annColor = annColors[0];
+  const annStrokes = {}; // "topicId|slide" -> [{color, pts:[[x,y] normalized]}]
+  let annDrawing = false;
+  let annCurPath = null;
+  let allDetailsOpen = false;
+
+  const annKey = () =>
+    (currentTopic ? currentTopic.id : "none") + "|" + currentSlide;
+
+  function redrawAnn() {
+    const cv = $("#annCanvas");
+    const stage = $("#presentStage");
+    if (!cv || !stage) return;
+    const r = stage.getBoundingClientRect();
+    if (!r.width || !r.height) return; /* লুকানো/শূন্য অবস্থা (jsdom) — ক্যানভাস না ছোঁয় */
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(1, Math.round(r.width));
+    const h = Math.max(1, Math.round(r.height));
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    cv.style.width = w + "px";
+    cv.style.height = h + "px";
+    let ctx = null;
+    try {
+      ctx = cv.getContext && cv.getContext("2d");
+    } catch (_) {}
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = 16;
+    (annStrokes[annKey()] || []).forEach((st) => {
+      ctx.strokeStyle = st.color;
+      ctx.beginPath();
+      st.pts.forEach((p, i) => {
+        const x = p[0] * w,
+          y = p[1] * h;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      if (st.pts.length === 1) ctx.lineTo(st.pts[0][0] * w + 0.01, st.pts[0][1] * h);
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  function applyDetailsState() {
+    $$("#slideCard details").forEach((d) => {
+      d.open = allDetailsOpen;
+    });
+  }
+
+  function setAnnTool(t) {
+    annTool = annTool === t ? null : t;
+    const ov = $("#annOverlay");
+    if (ov) {
+      ov.classList.toggle("active", !!annTool);
+      ov.classList.toggle("drawing", annTool === "highlighter");
+    }
+    const laser = $("#laserDot");
+    if (laser) laser.classList.remove("on");
+    $$("#annToolbar .ann-tool").forEach((b) =>
+      b.classList.toggle("active", b.dataset.tool === annTool)
+    );
+    const fab = $("#annBtn");
+    if (fab) fab.classList.toggle("active", !!annTool);
+    if (!annTool) {
+      annDrawing = false;
+      annCurPath = null;
+    }
+  }
+
+  function initAnn() {
+    const ov = $("#annOverlay");
+    if (!ov) return;
+    const posOf = (e) => {
+      const r = ov.getBoundingClientRect();
+      return [
+        (e.clientX - r.left) / Math.max(1, r.width),
+        (e.clientY - r.top) / Math.max(1, r.height),
+      ];
+    };
+    ov.addEventListener("pointerdown", (e) => {
+      if (!annTool) return;
+      e.preventDefault();
+      e.stopPropagation();
+      try {
+        ov.setPointerCapture(e.pointerId);
+      } catch (_) {}
+      if (annTool === "highlighter") {
+        annDrawing = true;
+        annCurPath = { color: annColor, pts: [posOf(e)] };
+        annStrokes[annKey()] = annStrokes[annKey()] || [];
+        annStrokes[annKey()].push(annCurPath);
+      }
+    });
+    ov.addEventListener("pointermove", (e) => {
+      if (!annTool) return;
+      e.stopPropagation();
+      if (annTool === "laser") {
+        const dot = $("#laserDot");
+        if (dot) {
+          const r = ov.getBoundingClientRect();
+          dot.style.left = e.clientX - r.left + "px";
+          dot.style.top = e.clientY - r.top + "px";
+          dot.classList.add("on");
+        }
+        return;
+      }
+      if (annDrawing && annCurPath) {
+        e.preventDefault();
+        annCurPath.pts.push(posOf(e));
+        redrawAnn();
+      }
+    });
+    const finish = () => {
+      annDrawing = false;
+      annCurPath = null;
+    };
+    ov.addEventListener("pointerup", finish);
+    ov.addEventListener("pointercancel", finish);
+    ov.addEventListener("pointerleave", () => {
+      const laser = $("#laserDot");
+      if (laser) laser.classList.remove("on");
+      finish();
+    });
+    /* টুল চালু থাকলে সোয়াইপ-নেভিগেশন বন্ধ */
+    ov.addEventListener(
+      "touchstart",
+      (e) => {
+        if (annTool) e.stopPropagation();
+      },
+      { passive: true }
+    );
+    ov.addEventListener(
+      "touchend",
+      (e) => {
+        if (annTool) e.stopPropagation();
+      },
+      { passive: true }
+    );
+
+    const tb = $("#annToolbar");
+    $("#annBtn").addEventListener("click", () => {
+      tb.classList.toggle("hidden");
+      if (!tb.classList.contains("hidden") && !annTool)
+        setAnnTool("highlighter");
+      if (tb.classList.contains("hidden")) setAnnTool(null);
+    });
+    $$("#annToolbar .ann-tool").forEach((b) =>
+      b.addEventListener("click", () => setAnnTool(b.dataset.tool))
+    );
+    $$("#annToolbar .ann-colors i").forEach((el) =>
+      el.addEventListener("click", () => {
+        annColor = el.dataset.color || annColor;
+        $$("#annToolbar .ann-colors i").forEach((x) =>
+          x.classList.toggle("active", x === el)
+        );
+        if (annTool !== "highlighter") setAnnTool("highlighter");
+      })
+    );
+    $("#annClear").addEventListener("click", () => {
+      delete annStrokes[annKey()];
+      redrawAnn();
+    });
+    $("#annClose").addEventListener("click", () => {
+      tb.classList.add("hidden");
+      setAnnTool(null);
+    });
+    $("#detailsBtn").addEventListener("click", () => {
+      allDetailsOpen = !allDetailsOpen;
+      const btn = $("#detailsBtn");
+      btn.classList.toggle("active", allDetailsOpen);
+      btn.title = allDetailsOpen
+        ? "সব অতিরিক্ত ডিটেলস লুকান"
+        : "সব অতিরিক্ত ডিটেলস একসাথে খুলুন";
+      applyDetailsState();
+    });
+    window.addEventListener("resize", redrawAnn);
+  }
+
   /* ---------- Init ---------- */
+  initAnn();
   renderHome();
 })();
