@@ -378,6 +378,54 @@ b, strong { color: var(--gold-2); font-weight: 600; }
 .back-btn { flex-shrink: 0; }
 .present-btn { flex-shrink: 0; }
 
+/* ---------- Breadcrumb ---------- */
+.crumb {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  color: var(--muted-2);
+  padding-top: 6px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.crumb a {
+  color: var(--gold);
+  text-decoration: none;
+  border-bottom: 1px dotted transparent;
+}
+.crumb a:hover { border-bottom-color: var(--gold); }
+.crumb span[aria-hidden],
+.crumb > span { opacity: 0.65; }
+.crumb #bookCrumb,
+.crumb #topicCrumb { color: var(--text); opacity: 1; }
+
+/* ---------- Objection slide → book link ---------- */
+.qa-more {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 13.5px;
+  color: #e58b80;
+  text-decoration: none;
+  border: 1px solid rgba(229, 139, 128, 0.45);
+  border-radius: 8px;
+  padding: 7px 13px;
+  transition: background 0.2s;
+}
+.qa-more:hover { background: rgba(229, 139, 128, 0.12); }
+
+/* ---------- Editorial policy note ---------- */
+.howto-note {
+  max-width: 780px;
+  margin: 28px auto 0;
+  font-size: 13.8px;
+  line-height: 1.75;
+  color: var(--muted);
+  text-align: center;
+}
+.howto-note b { color: var(--gold-2); }
+
 /* ---------- Topic grid ---------- */
 .topic-grid {
   max-width: 1200px;
@@ -1617,5 +1665,6 @@ body { font-size: 16.5px; }
   .print-slide .slide-figure { max-width: 6cm; float: right; margin: 0 0 6pt 10pt; }
   .print-slide .slide-figure img { max-height: 4.5cm; }
   .print-slide .slide-refs-line { color: #555; border-top-color: #ccc; }
+  .print-slide .qa-more { display: none; }
   .print-slide a { color: #111; text-decoration: none; }
 }
