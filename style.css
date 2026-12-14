@@ -1323,3 +1323,299 @@ body { font-size: 16.5px; }
   .nav-arrow { width: 40px; height: 40px; font-size: 22px; }
   .present-meta { font-size: 13px; }
 }
+
+/* ============================================================
+   v6 — 3-স্তরের ডিটেলস, নতুন ফিল্ড ও প্রিন্ট/PDF
+   (গাইড: স্ক্রিন-টিয়ার / নোট / বিস্তারিত + উৎস)
+   ============================================================ */
+
+/* ---------- দাবি (claim) ---------- */
+.slide-claim {
+  margin: 10px 0 14px;
+  padding: 10px 14px;
+  border-left: 4px solid var(--gold);
+  background: rgba(201, 162, 39, 0.08);
+  border-radius: 0 10px 10px 0;
+  font-size: 1.06em;
+  font-weight: 600;
+  color: #f0ead6;
+  line-height: 1.55;
+}
+
+/* ---------- সংখ্যা-ছক (stats) ---------- */
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.stat-chip-sm {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--bg-3);
+  text-align: center;
+  min-width: 96px;
+}
+.stat-chip-sm b {
+  font-size: 1.3em;
+  color: var(--gold-2);
+  line-height: 1.2;
+}
+.stat-chip-sm i {
+  font-style: normal;
+  font-size: 0.74em;
+  color: var(--muted-2);
+  line-height: 1.35;
+}
+.big-stat {
+  text-align: center;
+  padding: 18px 10px 10px;
+}
+.big-stat b {
+  display: block;
+  font-size: 2.6em;
+  color: var(--gold-2);
+  line-height: 1.15;
+}
+.big-stat span {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted-2);
+  font-size: 0.95em;
+}
+
+/* ---------- আরবি ব্লক ---------- */
+.arabic-box {
+  margin: 12px 0;
+  padding: 14px 16px;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  border-radius: 12px;
+  background: rgba(201, 162, 39, 0.06);
+  text-align: center;
+}
+.arabic-text {
+  font-family: "Scheherazade New", "Amiri", "Traditional Arabic", serif;
+  font-size: 1.7em;
+  line-height: 2.1;
+  color: #f5efdc;
+  margin: 4px 0 8px;
+}
+.arabic-translit {
+  font-size: 0.85em;
+  color: var(--muted-2);
+  font-style: italic;
+  margin: 4px 0;
+}
+.arabic-translation {
+  font-size: 1em;
+  color: #e8e4d8;
+  margin: 8px 0;
+}
+.arabic-ref {
+  font-size: 0.85em;
+  color: var(--gold-2);
+  margin: 6px 0 0;
+}
+.arabic-grade {
+  font-size: 0.8em;
+  color: var(--muted-2);
+  margin: 4px 0 0;
+}
+
+/* ---------- দৃষ্টান্ত (analogy) ---------- */
+.analogy-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px dashed rgba(232, 199, 102, 0.45);
+  border-radius: 12px;
+  background: rgba(232, 199, 102, 0.05);
+}
+.analogy-box b { color: var(--gold-2); }
+.analogy-box p { margin: 6px 0 0; color: #ded9cc; }
+.analogy-limit {
+  font-size: 0.86em;
+  color: var(--muted-2);
+}
+.analogy-limit b { color: #d9a7e0; }
+
+/* ---------- সূত্র-লাইন + বিস্তারিত <details> ---------- */
+.slide-refs-line {
+  margin-top: 14px;
+  font-size: 0.86em;
+  color: var(--muted-2);
+  border-top: 1px dashed var(--line-2);
+  padding-top: 8px;
+}
+.slide-details {
+  margin-top: 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--bg-3);
+  overflow: hidden;
+}
+.slide-details > summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  font-size: 0.9em;
+  font-weight: 600;
+  color: var(--gold-2);
+  list-style: none;
+  user-select: none;
+}
+.slide-details > summary::before { content: "▸ "; }
+.slide-details[open] > summary::before { content: "▾ "; }
+.slide-details > summary::-webkit-details-marker { display: none; }
+.slide-details-body {
+  padding: 4px 14px 12px;
+  border-top: 1px solid var(--line-2);
+  font-size: 0.9em;
+  color: #cfcabd;
+}
+.slide-details-body p { margin: 8px 0; }
+.slide-fallback b { color: #d9a7e0; }
+.slide-refs {
+  margin: 8px 0;
+  padding-left: 18px;
+}
+.slide-refs li { margin: 4px 0; font-size: 0.92em; }
+.slide-glossary ul {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+.slide-glossary li { margin: 3px 0; font-size: 0.92em; }
+.slide-xrefs { margin-top: 8px; }
+.xref-link {
+  color: var(--gold-2);
+  text-decoration: none;
+  margin-right: 10px;
+  font-size: 0.92em;
+}
+.xref-link:hover { text-decoration: underline; }
+
+/* ---------- নতুন টাইপ-রঙ ---------- */
+.slide-type.type-intro, .slide-kicker.type-intro { color: #8ab4e8; }
+.slide-type.type-refs, .slide-kicker.type-refs { color: #7fc7a4; }
+.slide-type.type-stat, .slide-kicker.type-stat { color: var(--gold-2); }
+.slide-type.type-timeline, .slide-kicker.type-timeline { color: #d9a7e0; }
+.slide-type.type-objections, .slide-kicker.type-objections { color: #e58b80; }
+
+/* ---------- ওভারভিউ-চিপে দাবি ---------- */
+.ov-claim {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.76em;
+  font-weight: 400;
+  color: var(--muted-2);
+  line-height: 1.4;
+  text-align: left;
+}
+
+/* ---------- নোট-বাটন (N) ---------- */
+#noteToggleBtn.active {
+  background: rgba(232, 199, 102, 0.18);
+  color: var(--gold-2);
+  border-color: rgba(232, 199, 102, 0.5);
+}
+
+/* ---------- হেডার অ্যাকশন: শো + প্রিন্ট ---------- */
+.head-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.print-btn { white-space: nowrap; }
+
+/* ---------- প্রিন্ট / PDF ডেক ---------- */
+.print-deck { display: none; }
+@media print {
+  .view, .site-footer { display: none !important; }
+  #printDeck, #printDeck.hidden {
+    display: block !important;
+    color: #111;
+    background: #fff;
+    padding: 0;
+  }
+  .print-head {
+    border-bottom: 2px solid #c9a227;
+    margin-bottom: 10pt;
+    padding-bottom: 6pt;
+  }
+  .print-head .print-eyebrow {
+    margin: 0;
+    font-size: 9pt;
+    color: #777;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .print-head h2 { margin: 4pt 0; font-size: 19pt; color: #111; }
+  .print-head p { margin: 0; font-size: 10pt; color: #555; }
+  .print-slide {
+    break-after: page;
+    page-break-after: always;
+    padding: 8pt 0;
+  }
+  .print-slide:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+  .print-slide > h4 {
+    font-size: 12.5pt;
+    color: #111;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 4pt;
+    margin: 0 0 8pt;
+  }
+  .print-slide > h4 .print-no { color: #c9a227; }
+  .print-slide > h4 em {
+    font-style: normal;
+    font-weight: 400;
+    font-size: 8.5pt;
+    color: #777;
+    margin-left: 6pt;
+  }
+  .print-slide .slide-kicker { color: #8a6d14 !important; margin: 0; }
+  .print-slide h3 { color: #111; font-size: 15pt; margin: 6pt 0; }
+  .print-slide .slide-grid { display: block; }
+  .print-slide .slide-text { max-width: none; }
+  .print-slide p, .print-slide li { color: #222; font-size: 10.5pt; }
+  .print-slide b, .print-slide strong { color: #8a6d14; }
+  .print-slide .slide-claim {
+    color: #111;
+    background: #f6f2e6;
+    border-left-color: #c9a227;
+  }
+  .print-slide .verse-box,
+  .print-slide .qa-question,
+  .print-slide .qa-answer,
+  .print-slide .quote-box,
+  .print-slide .compare-grid,
+  .print-slide .arabic-box,
+  .print-slide .analogy-box,
+  .print-slide .slide-details,
+  .print-slide .stat-chip-sm,
+  .print-slide .big-stat {
+    background: #f7f5ef !important;
+    border-color: #ddd !important;
+    color: #111 !important;
+  }
+  .print-slide .verse-text,
+  .print-slide .quote-text,
+  .print-slide .arabic-text,
+  .print-slide .arabic-translation { color: #111 !important; }
+  .print-slide .arabic-ref,
+  .print-slide .stat-chip-sm b,
+  .print-slide .big-stat b { color: #8a6d14 !important; }
+  .print-slide .slide-details > summary { display: none; }
+  .print-slide .slide-details-body { display: block !important; border-top: none; color: #333; }
+  .print-slide .slide-figure { max-width: 6cm; float: right; margin: 0 0 6pt 10pt; }
+  .print-slide .slide-figure img { max-height: 4.5cm; }
+  .print-slide .slide-refs-line { color: #555; border-top-color: #ccc; }
+  .print-slide a { color: #111; text-decoration: none; }
+}

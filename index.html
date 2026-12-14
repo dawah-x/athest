@@ -28,7 +28,7 @@
     <div class="header-actions">
       <div class="search-box">
         <span class="search-icon">⌕</span>
-        <input type="search" id="searchInput" placeholder="টপিক খুঁজুন…" autocomplete="off">
+        <input type="search" id="searchInput" placeholder="টপিক খুঁজুন…" aria-label="টপিক খুঁজুন" autocomplete="off">
       </div>
       <button class="btn btn-ghost" id="overviewBtn" title="সব স্লাইডের তালিকা">☰ তালিকা</button>
     </div>
@@ -117,7 +117,10 @@
         <h2 id="topicTitle"></h2>
         <p class="page-desc" id="topicSource"></p>
       </div>
-      <button class="btn btn-primary present-btn" id="presentBtn">▶ স্লাইড শো শুরু করুন</button>
+      <div class="head-actions">
+        <button class="btn btn-primary present-btn" id="presentBtn">▶ স্লাইড শো শুরু করুন</button>
+        <button class="btn btn-ghost print-btn" id="printBtn" title="পুরো টপিক প্রিন্ট বা PDF করুন">🖨 প্রিন্ট / PDF</button>
+      </div>
     </div>
     <div class="slide-list" id="slideList"></div>
   </section>
@@ -155,6 +158,7 @@
     <div class="present-topic" id="presentTopic"></div>
     <div class="present-controls-top">
       <button class="btn btn-ghost" id="presentOverviewBtn" title="সব স্লাইড দেখুন">☰</button>
+      <button class="btn btn-ghost" id="noteToggleBtn" title="বক্তার নোট দেখান / লুকান (N)">👁</button>
       <button class="btn btn-ghost" id="presentFullscreenBtn" title="পূর্ণ পর্দা">⛶</button>
       <button class="btn btn-ghost" id="presentExitBtn" title="বন্ধ করুন (Esc)">✕</button>
     </div>
@@ -169,7 +173,7 @@
     <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
     <div class="present-meta">
       <span id="slideCounter"></span>
-      <span class="present-hint">← → স্লাইড · F পূর্ণ পর্দা · O তালিকা · Esc বন্ধ</span>
+      <span class="present-hint">← → স্লাইড · F পূর্ণ পর্দা · O তালিকা · N নোট · Esc বন্ধ</span>
     </div>
   </div>
   <div class="present-overview hidden" id="presentOverview">
@@ -177,57 +181,14 @@
   </div>
 </div>
 
+<div id="printDeck" class="print-deck hidden"></div>
+
 <footer class="site-footer">
   <span class="footer-ornament">۞</span>
   <p>ব্যক্তিগত অধ্যয়ন ও দাওয়াতের উদ্দেশ্যে সংকলিত · উৎস: ইসলাম বিরোধীদের জবাব · তুলনামূলক ধর্মতত্ত্ব · ইসলাম ও বিজ্ঞান</p>
 </footer>
 
-<script src="js/data-book1.js"></script>
-<script src="js/data-book2.js"></script>
-<script src="js/data-book3.js"></script>
-  <script src="js/data-args1.js"></script>
-  <script src="js/data-args2.js"></script>
-  <script src="js/book-god.js"></script>
-  <script src="js/expand-b1-core.js"></script>
-  <script src="js/expand-b2.js"></script>
-  <script src="js/expand-b3.js"></script>
-  <script src="js/expand-args.js"></script>
-  <script src="js/expand-more1.js"></script>
-  <script src="js/expand-more-args.js"></script>
-  <script src="js/expand-more-b23.js"></script>
-  <script src="js/expand-topup.js"></script>
-    <script src="js/expand-final.js"></script>
-    <script src="js/expand-life-god.js"></script>
-    <script src="js/expand-life-godargs.js"></script>
-    <script src="js/expand-life-op.js"></script>
-    <script src="js/expand-life-cs.js"></script>
-    <script src="js/expand-topup2.js"></script>
-    <script src="js/expand-topup3.js"></script>
-    <script src="js/final-fix.js"></script>
-    <script src="js/detail-cr-a.js"></script>
-    <script src="js/detail-cr-b.js"></script>
-    <script src="js/detail-cr-c.js"></script>
-    <script src="js/detail-god-a.js"></script>
-    <script src="js/detail-god-b.js"></script>
-    <script src="js/detail-god-c.js"></script>
-    <script src="js/detail-god-d.js"></script>
-    <script src="js/detail-god-e.js"></script>
-    <script src="js/detail-god-f.js"></script>
-    <script src="js/detail-god-g.js"></script>
-    <script src="js/detail-op-a.js"></script>
-    <script src="js/detail-op-b.js"></script>
-    <script src="js/detail-op-c.js"></script>
-    <script src="js/detail-sci-a.js"></script>
-    <script src="js/detail-sci-b.js"></script>
-    <script src="js/detail-sci-c.js"></script>
-    <script src="js/detail-ref-god-a.js"></script>
-<script src="js/detail-ref-god-b.js"></script>
-<script src="js/detail-ref-god-c.js"></script>
-<script src="js/detail-ref-op.js"></script>
-<script src="js/detail-ref-cr-a.js"></script>
-<script src="js/detail-ref-cr-b.js"></script>
-<script src="js/detail-ref-sci-a.js"></script>
-<script src="js/detail-ref-sci-b.js"></script>
+<script src="js/data-full.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
