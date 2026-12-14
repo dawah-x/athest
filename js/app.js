@@ -159,10 +159,12 @@
       .map((g) => `<li><b>${esc(g.term)}</b> — ${esc(g.meaning)}</li>`)
       .join("");
     const crossRefsHtml = (slide.crossRefs || [])
-      .map(
-        (x) =>
-          `<a href="#" class="xref-link" data-xref="${esc(x.id)}">${esc(x.title || topicTitleById(x.id) || x.id)} →</a>`
-      )
+      .map((x) => {
+        // গাইড ফরম্যাট: ["topic-id"] — অবজেক্ট {id,title} ভাবেও চলবে
+        const xid = typeof x === "string" ? x : x.id;
+        const xtitle = (typeof x === "object" && x.title) || topicTitleById(xid) || xid;
+        return `<a href="#" class="xref-link" data-xref="${esc(xid)}">${esc(xtitle)} →</a>`;
+      })
       .join(" ");
 
     const detailsHtml =
@@ -497,6 +499,7 @@
               s.heading,
               s.claim,
               s.note,
+              s.text,
               s.fallback,
               (s.refs || [])
                 .map((r) => [r.book, r.author, r.page].filter(Boolean).join(" "))
