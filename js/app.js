@@ -153,7 +153,9 @@
     const refsShort = refsList
       .map((r) => [r.book, r.author, r.page].filter(Boolean).join(" — "))
       .join("; ");
-    const refsLine = refsShort ? `<p class="slide-refs-line">▸ উৎস: ${refsShort}</p>` : "";
+    // refs-টাইপ স্লাইডে তালিকা মূল কনটেন্ট — আলাদা লাইন/প্যানেলে পুনরাবৃত্তি নয়
+    const isRefsType = slide.type === "refs";
+    const refsLine = refsShort && !isRefsType ? `<p class="slide-refs-line">▸ উৎস: ${refsShort}</p>` : "";
 
     const glossaryHtml = (slide.glossary || [])
       .map((g) => `<li><b>${esc(g.term)}</b> — ${esc(g.meaning)}</li>`)
@@ -168,13 +170,13 @@
       .join(" ");
 
     const detailsHtml =
-      slide.fallback || refsList.length || glossaryHtml || crossRefsHtml
+      slide.fallback || (!isRefsType && refsList.length) || glossaryHtml || crossRefsHtml
         ? `<details class="slide-details">
             <summary>বিস্তারিত ও উৎস</summary>
             <div class="slide-details-body">
               ${slide.fallback ? `<p class="slide-fallback"><b>যদি না মানে:</b> ${slide.fallback}</p>` : ""}
               ${
-                refsList.length
+                !isRefsType && refsList.length
                   ? `<ul class="slide-refs">${refsList
                       .map(
                         (r) =>
