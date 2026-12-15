@@ -1997,3 +1997,134 @@ body { font-size: 16.5px; }
 @media print {
   .pt-exp { color: #444; font-size: 9.5pt; }
 }
+
+/* ============================================================
+   উন্নতি-সমরা লেয়ার — স্কেলেটন, ফাঁকা-অবস্থা, উপরে-ফিরুন,
+   স্লাইড-টাইপ অ্যাকসেন্ট, স্কিপ-লিংক, ওভারভিউ ডট
+   ============================================================ */
+
+/* --- স্কিপ-লিংক (কীবোর্ড ব্যবহারকারী) --- */
+.skip-link {
+  position: fixed;
+  top: -60px;
+  left: 16px;
+  z-index: 200;
+  background: linear-gradient(135deg, var(--gold), #b3891c);
+  color: #14100a;
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: 10px;
+  text-decoration: none;
+  transition: top 0.2s ease;
+}
+.skip-link:focus { top: 12px; }
+
+/* --- ক্যাটাগরি-গ্রিড স্কেলেটন (ডেটা লোড হওয়া পর্যন্ত) --- */
+.book-skel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+.sk-cover, .sk-bar {
+  border-radius: 10px;
+  background: linear-gradient(100deg, var(--bg-3) 40%, rgba(255, 255, 255, 0.055) 50%, var(--bg-3) 60%);
+  background-size: 220% 100%;
+  animation: skShimmer 1.35s ease-in-out infinite;
+}
+.sk-cover { height: 104px; margin-bottom: 16px; border-radius: 12px; }
+.sk-bar { height: 13px; margin-bottom: 10px; }
+.sk-bar.w60 { width: 60%; }
+.sk-bar.w90 { width: 90%; }
+.sk-bar.w45 { width: 45%; margin-bottom: 0; }
+@keyframes skShimmer {
+  from { background-position: 160% 0; }
+  to { background-position: -60% 0; }
+}
+
+/* --- অনুসন্ধানে ফল না পেলে --- */
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 54px 24px;
+  background: var(--card);
+  border: 1px dashed var(--line-2);
+  border-radius: var(--radius);
+}
+.empty-mark { display: block; font-size: 34px; color: var(--gold); opacity: 0.75; margin-bottom: 12px; }
+.empty-state h4 { font-family: var(--font-display); color: var(--cream); font-size: 19px; margin-bottom: 8px; }
+.empty-state p { color: var(--muted); font-size: 14.5px; max-width: 460px; margin: 0 auto; }
+
+/* --- উপরে ফিরে যাওয়ার বাটন --- */
+.back-top {
+  position: fixed;
+  right: 22px;
+  bottom: 26px;
+  z-index: 55;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  background: rgba(16, 16, 24, 0.9);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--gold-2);
+  font-size: 21px;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.7);
+  transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.2s ease;
+}
+.back-top.show { opacity: 1; transform: none; pointer-events: auto; }
+.back-top:hover { border-color: var(--gold); transform: translateY(-3px); }
+
+/* --- স্লাইড-কার্ডের উপরের টাইপ-রঙের অ্যাকসেন্ট-রেখা --- */
+.slide-card { --type-c: rgba(201, 162, 39, 0.55); }
+.slide-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--type-c), transparent 82%);
+  border-radius: 20px 20px 0 0;
+  pointer-events: none;
+}
+.slide-card.type-verse, .slide-card.type-refs { --type-c: #7fc7a4; }
+.slide-card.type-qa, .slide-card.type-objections { --type-c: #e58b80; }
+.slide-card.type-compare, .slide-card.type-intro { --type-c: #8ab4e8; }
+.slide-card.type-quote, .slide-card.type-timeline { --type-c: #d9a7e0; }
+.slide-card.type-conclusion, .slide-card.type-stat { --type-c: #e8c766; }
+
+/* --- পয়েন্ট + ব্যাখ্যার ব্লক-ছন্দ --- */
+.slide-points { gap: 16px; }
+.slide-points li { padding-bottom: 3px; }
+.pt-exp { color: #b3b3be; border-left-color: rgba(232, 199, 102, 0.5); }
+
+/* --- ওভারভিউ-থাম্বে টাইপ-ডট --- */
+.t-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  margin-right: 7px;
+  vertical-align: 1px;
+  opacity: 0.9;
+}
+.t-dot.type-verse, .t-dot.type-refs { background: #7fc7a4; }
+.t-dot.type-qa, .t-dot.type-objections { background: #e58b80; }
+.t-dot.type-compare, .t-dot.type-intro { background: #8ab4e8; }
+.t-dot.type-quote, .t-dot.type-timeline { background: #d9a7e0; }
+.t-dot.type-conclusion, .t-dot.type-stat { background: #e8c766; }
+
+/* --- মোশন-নিরাপত্তা ও প্রিন্ট --- */
+@media (prefers-reduced-motion: reduce) {
+  .sk-cover, .sk-bar { animation: none; }
+}
+@media print {
+  .back-top, .skip-link, .book-skel { display: none !important; }
+}

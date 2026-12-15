@@ -13,12 +13,16 @@
 <meta property="og:locale" content="bn_BD">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307070a'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9a227'%3E%E2%96%8A%3C/text%3E%3C/svg%3E">
+<link rel="canonical" href="https://dawah-x.github.io/athest/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"দাওয়াত স্লাইড লাইব্রেরি","url":"https://dawah-x.github.io/athest/","inLanguage":"bn","description":"পাঁচটি ক্যাটাগরির ৫৭টি টপিক ও ৩৬৯১ স্লাইড — নাস্তিক ও অন্য ধর্মের মানুষের সাথে ইসলাম নিয়ে আলোচনার প্রস্তুতি।"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Noto+Serif+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+<a class="skip-link" href="#app">মূল কন্টেন্টে যান</a>
 
 <!-- ======= Header ======= -->
 <header class="site-header" id="siteHeader">
@@ -70,7 +74,14 @@
       <h2>ক্যাটাগরি নির্বাচন করুন</h2>
       <p>প্রতিটি ক্যাটাগরির টপিক বিষয়ভিত্তিকভাবে সাজানো হয়েছে</p>
     </div>
-    <div class="book-grid" id="bookGrid"></div>
+    <div class="book-grid" id="bookGrid" aria-busy="true">
+      <div class="book-skel" aria-hidden="true"><div class="sk-cover"></div><div class="sk-bar w60"></div><div class="sk-bar w90"></div><div class="sk-bar w45"></div></div>
+      <div class="book-skel" aria-hidden="true"><div class="sk-cover"></div><div class="sk-bar w60"></div><div class="sk-bar w90"></div><div class="sk-bar w45"></div></div>
+      <div class="book-skel" aria-hidden="true"><div class="sk-cover"></div><div class="sk-bar w60"></div><div class="sk-bar w90"></div><div class="sk-bar w45"></div></div>
+      <div class="book-skel" aria-hidden="true"><div class="sk-cover"></div><div class="sk-bar w60"></div><div class="sk-bar w90"></div><div class="sk-bar w45"></div></div>
+      <div class="book-skel" aria-hidden="true"><div class="sk-cover"></div><div class="sk-bar w60"></div><div class="sk-bar w90"></div><div class="sk-bar w45"></div></div>
+      <div class="book-skel" aria-hidden="true"><div class="sk-cover"></div><div class="sk-bar w60"></div><div class="sk-bar w90"></div><div class="sk-bar w45"></div></div>
+    </div>
 
     <div class="ornament"><span>۞</span></div>
 
@@ -214,6 +225,8 @@
 </div>
 
 <div id="printDeck" class="print-deck hidden"></div>
+
+<button class="back-top" id="backTop" title="পৃষ্ঠার শুরুতে ফিরুন" aria="উপরে ফিরুন">↑</button>
 
 <footer class="site-footer">
   <span class="footer-ornament">۞</span>
