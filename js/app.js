@@ -432,6 +432,7 @@
         <span class="book-cta">টপিক দেখুন →</span>
       </button>`
     ).join("");
+    $("#bookGrid").setAttribute("aria-busy", "false");
 
     $$("#bookGrid .book-card").forEach((el) => {
       el.addEventListener("click", () => openBook(+el.dataset.book));
@@ -531,7 +532,8 @@
     const slide = currentTopic.slides[currentSlide];
     const card = $("#slideCard");
     card.className =
-      "slide-card" +
+      "slide-card type-" +
+      slide.type +
       (slide.type === "conclusion" ? " conclusion-card" : "") +
       (dir === "prev" ? " anim-prev" : " anim-next");
     card.innerHTML = slideInnerHTML(slide, currentTopic, currentSlide);
@@ -599,7 +601,7 @@
       .map(
         (s, si) => `
         <button class="ov-slide-thumb ${si === currentSlide ? "current" : ""}" data-slide="${si}">
-          <span class="thumb-no">স্লাইড ${bn(si + 1)}</span>
+          <span class="thumb-no"><i class="t-dot type-${s.type}"></i>স্লাইড ${bn(si + 1)}</span>
           ${s.heading}
         </button>`
       )
@@ -613,6 +615,11 @@
         renderSlide(dir);
       })
     );
+  }
+  function scrollOvToCurrent() {
+    const cur = $("#presentOverviewGrid .ov-slide-thumb.current");
+    if (cur && cur.scrollIntoView)
+      requestAnimationFrame(() => cur.scrollIntoView({ block: "center" }));
   }
 
   /* ---------- Overview modal ---------- */
@@ -701,9 +708,12 @@
       results.length > 0
         ? "টপিকে ক্লিক করে স্লাইডগুলো দেখুন"
         : "অন্য কোনো শব্দ দিয়ে খুঁজুন";
-    $("#searchGrid").innerHTML = results
-      .map(
-        ({ b, bi, t, ti }) => `
+    if (results.length === 0) {
+      $("#searchGrid").innerHTML = `<div class="empty-state"><span class="empty-mark">۞</span><h4>কোনো ফল পাওয়া যায়নি</h4><p>«${esc(q)}» নিয়ে কোনো টপিক নেই। অন্য শব্দ চেষ্টা করুন — যেমন <b>যুক্তি</b>, <b>প্রমাণ</b>, <b>আয়াত</b>, <b>নাস্তিকতা</b>।</p></div>`;
+    } else {
+      $("#searchGrid").innerHTML = results
+        .map(
+          ({ b, bi, t, ti }) => `
         <button class="topic-card" data-book="${bi}" data-topic="${ti}">
           <img class="topic-cover" src="images/gen/cover-${pad3(strHash(t.id) % 200)}.svg" alt="" loading="lazy">
           <span class="topic-index">${b.num} · ${b.title}</span>
@@ -714,15 +724,16 @@
             <span class="topic-cta">স্লাইড দেখুন →</span>
           </div>
         </button>`
-      )
-      .join("");
+        )
+        .join("");
 
-    $$("#searchGrid .topic-card").forEach((el) =>
-      el.addEventListener("click", () => {
-        openBook(+el.dataset.book);
-        openTopic(+el.dataset.topic);
-      })
-    );
+      $$("#searchGrid .topic-card").forEach((el) =>
+        el.addEventListener("click", () => {
+          openBook(+el.dataset.book);
+          openTopic(+el.dataset.topic);
+        })
+      );
+    }
     showView("#view-search");
   }
 
@@ -777,9 +788,11 @@
   $("#prevSlide").addEventListener("click", prevSlide);
   $("#nextSlide").addEventListener("click", nextSlide);
   $("#presentExitBtn").addEventListener("click", exitPresentation);
-  $("#presentOverviewBtn").addEventListener("click", () =>
-    $("#presentOverview").classList.toggle("hidden")
-  );
+  $("#presentOverviewBtn").addEventListener("click", () => {
+    const ov = $("#presentOverview");
+    ov.classList.toggle("hidden");
+    if (!ov.classList.contains("hidden")) scrollOvToCurrent();
+  });
   $("#presentFullscreenBtn").addEventListener("click", () => {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     else $("#present").requestFullscreen().catch(() => {});
@@ -850,7 +863,9 @@
       return;
     }
     if (e.key === "o" || e.key === "O") {
-      $("#presentOverview").classList.toggle("hidden");
+      const ov = $("#presentOverview");
+      ov.classList.toggle("hidden");
+      if (!ov.classList.contains("hidden")) scrollOvToCurrent();
       return;
     }
     if (e.key === "n" || e.key === "N") {
@@ -885,6 +900,18 @@
   });
 
   /* ---------- Scroll effects ---------- */
+  // উপরে ফিরে যাওয়ার বাটন
+  const backTop = $("#backTop");
+  if (backTop) {
+    window.addEventListener(
+      "scroll",
+      () => backTop.classList.toggle("show", window.scrollY > 640),
+      { passive: true }
+    );
+    backTop.addEventListener("click", () =>
+      window.scrollTo({ top: 0, behavior: "smooth" })
+    );
+  }
   // হেডারে স্ক্রল ছায়া
   window.addEventListener("scroll", () => {
     $("#siteHeader").classList.toggle("scrolled", window.scrollY > 10);
