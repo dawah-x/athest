@@ -2754,3 +2754,26 @@ html { text-rendering: optimizeLegibility; font-kerning: normal; }
   .brand-mark,
   .ornament { animation: none !important; }
 }
+
+/* ============================================================
+   v7-fix — টিল্ট প্রক্ষেপণ সংশোধন: কার্ড-কেন্দ্রিক perspective
+   (প্রান্ত-কার্ড বিকৃত হয় না; উইন্ডো-ছাড়ায় টিল্ট আটকে থাকে না)
+   ============================================================ */
+.book-grid, .topic-grid, .howto-grid { perspective: none; }
+.book-card, .topic-card, .howto-card { perspective: 1000px; }
+.book-card.tilting, .topic-card.tilting, .howto-card.tilting { z-index: 3; }
+/* এন্ট্রান্সও এখন কার্ড-নিজস্ব perspective বহন করে */
+@keyframes cardDeal {
+  from {
+    opacity: 0;
+    transform: perspective(950px) translateY(46px) rotateX(15deg) scale(0.96);
+  }
+  to { opacity: 1; transform: none; }
+}
+.reveal {
+  transform: perspective(950px) translateY(30px) rotateX(9deg);
+  transform-origin: 50% 0%;
+}
+.reveal.visible { transform: none; }
+/* মডাল-প্যানেল 3D পপ এখন সত্যিকারের গভীরতায় */
+.modal { perspective: 1200px; }
