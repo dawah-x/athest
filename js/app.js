@@ -133,7 +133,7 @@
         <p>${slide.question}</p>
       </div>`;
       const ans = Array.isArray(slide.answer)
-        ? `<p>${proseJoin(slide.answer)}</p>`
+        ? `<ul>${slide.answer.map((a) => `<li>${a}</li>`).join("")}</ul>`
         : `<p>${slide.answer}</p>`;
       body += `<div class="qa-answer">
         <p class="qa-label">✅ জবাব</p>${ans}
@@ -237,20 +237,10 @@
       body = `<div class="slide-grid"><div class="slide-text">${body}</div></div>`;
     }
 
-    let out = `<p class="slide-kicker type-${slide.type}">${kicker} · স্লাইড ${bn(idx + 1)}/${bn(topic.slides.length)}</p>
+    return `<p class="slide-kicker type-${slide.type}">${kicker} · স্লাইড ${bn(idx + 1)}/${bn(topic.slides.length)}</p>
       <h3>${slide.heading}</h3>
       ${body}
       <img class="slide-orn" src="images/gen/ornament-${pad3(strHash((topic ? topic.id : "") + "|" + idx) % 400)}.svg" alt="" aria-hidden="true">`;
-
-    /* পয়েন্ট-তালিকার বদলে হেডলাইনের নিচে প্রবাহিত অনুচ্ছেদ — রেফারেন্স-তালিকা ও «রেফারেন্স:» স্লাইড আগের মতো তালিকা থাকে */
-    if (slide.type !== "refs" && !(slide.heading || "").startsWith("রেফারেন্স")) {
-      out = out.replace(/<ul class="slide-points">([\s\S]*?)<\/ul>/g, (m, inner) => {
-        const items = [...inner.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((x) => x[1]);
-        if (!items.length) return "";
-        return `<div class="slide-prose"><p>${proseJoin(items)}</p></div>`;
-      });
-    }
-    return out;
   }
 
   function slidePreviewText(slide) {
