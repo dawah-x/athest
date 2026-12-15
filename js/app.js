@@ -112,7 +112,7 @@
   const expSplit = (s) =>
     String(s).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
       .split(/।\s*/).map((x) => x.trim()).filter((x) => x.length >= 25);
-  const expClean = (s, cap = 300) => {
+  const expClean = (s, cap = 330) => {
     let t = String(s).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
       .replace(/^(বলার\s*সময়\s*মনে\s*রাখুন|→\s*সেতু|দৃষ্টান্ত|সীমা)\s*[:：-]\s*/, "");
     if (t.length > cap) t = t.slice(0, cap - 3).replace(/\s+\S*$/, "") + "…";
@@ -176,11 +176,20 @@
     const seen = new Set();
     const uniq = [];
     raw.forEach(([t, si]) => {
-      if (uniq.length >= 700) return;
+      if (uniq.length >= 900) return;
       if (seen.has(t)) return;
       seen.add(t);
-      uniq.push({ ...expMkCand(t), si });
+      uniq.push({ ...expMkCand(t), si, ord: -1 });
     });
+    /* একই স্লাইডের বাক্যগুলোর ধারাবাহিকতা-ক্রম — প্রতিবেশী বাক্য
+       (সম্পূর্ণ প্রসঙ্গ) পরে যোগ করার জন্য */
+    const bySi = new Map();
+    uniq.forEach((c) => {
+      if (c.si < 0) return;
+      if (!bySi.has(c.si)) bySi.set(c.si, []);
+      bySi.get(c.si).push(c);
+    });
+    bySi.forEach((list) => list.forEach((c, i) => (c.ord = i)));
     expIdxCache.set(topic.id, uniq);
     return uniq;
   }
@@ -215,14 +224,16 @@
           src: own ? "own" : "topic",
           toks: c.toks,
           strict: r.ok,
+          si: own ? -2 : c.si,
+          ord: own ? -1 : c.ord,
         });
     }
     scored.sort((a, b) => b.v - a.v);
-    /* সর্বোচ্চ ৩টি পারস্পরিক-ভিন্ন বাক্য মিলিয়ে বিস্তারিত অনুচ্ছেদ;
+    /* সর্বোচ্চ ৪টি পারস্পরিক-ভিন্ন বাক্য মিলিয়ে বিস্তারিত অনুচ্ছেদ;
        প্রথমটি কড়া মিল হতে হবে, পরেরগুলো তুলনামূলক ঢিলে মিলেও চলবে */
     const picked = [];
     for (const s of scored) {
-      if (picked.length >= 3) break;
+      if (picked.length >= 4) break;
       if (picked.length === 0 && !s.strict) continue;
       if (used && used.has(s.t)) continue;
       let tooSimilar = false;
@@ -243,13 +254,36 @@
       let src = picked[0].src;
       if (used) used.add(picked[0].t);
       for (let i = 1; i < picked.length; i++) {
-        if ((text + " " + picked[i].t).length > 560) break;
+        if ((text + " " + picked[i].t).length > 640) break;
         text += " " + picked[i].t;
         if (picked[i].src === "own") src = "own";
         if (used) used.add(picked[i].t);
       }
+      /* বাছাই হওয়া বাক্যের প্রতিবেশী বাক্য (একই উৎস-স্লাইডের আরেক অংশ)
+         যোগ করে প্রসঙ্গ সম্পূর্ণ করা — ধারাবাহিক পাঠ হিসেবে */
+      if (picked.length && text.length < 560) {
+        const idxList = topicExpIndex(topic);
+        const siSet = new Set(picked.map((p) => p.si).filter((x) => x >= 0));
+        const ordSet = new Set(picked.map((p) => p.ord).filter((x) => x >= 0));
+        if (siSet.size) {
+          for (const c of idxList) {
+            if (text.length >= 640) break;
+            if (!siSet.has(c.si)) continue;
+            if (!ordSet.has(c.ord - 1) && !ordSet.has(c.ord + 1)) continue;
+            if (ordSet.has(c.ord)) continue;
+            if (used && used.has(c.t)) continue;
+            if (c.t === ptT) continue;
+            if (ptT.length >= 30 && c.t.includes(ptT.slice(0, 30))) continue;
+            if (c.t.length >= 30 && ptT.includes(c.t.slice(0, 30))) continue;
+            if ((text + " " + c.t).length > 640) continue;
+            text += " " + c.t;
+            ordSet.add(c.ord);
+            if (used) used.add(c.t);
+          }
+        }
+      }
       /* এক বাক্যেই থেকে গেলে শিরোনাম-ভিত্তিক প্রসঙ্গ যোগ করে বিস্তারিত করা */
-      if (text.length < 260) {
+      if (text.length < 420) {
         const h = expHead(slide.heading);
         let k = 0;
         for (const ch of String(pt)) k = (k + ch.charCodeAt(0) + text.length) % 997;
@@ -263,7 +297,7 @@
           }
           used.add(add);
         }
-        if ((text + " " + add).length <= 560) text += " " + add;
+        if ((text + " " + add).length <= 640) text += " " + add;
       }
       return { text, src };
     }
