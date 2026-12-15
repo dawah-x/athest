@@ -1465,7 +1465,114 @@
     $("#slideCard").addEventListener("toggle", redrawAnn, true);
   }
 
+  /* ---------- v5 প্রফেশনাল মোশন: কার্সর-টিল্ট, স্পটলাইট, প্যারালাক্স ----------
+     সবই নিরাপদ: reduced-motion / hover-নেই অবস্থায় বন্ধ, কোড ত্রুটিতে নীরবে বাদ */
+  function initProMotion() {
+    try {
+      const mq = (q) =>
+        typeof window.matchMedia === "function" ? window.matchMedia(q).matches : false;
+      const reduced = mq("(prefers-reduced-motion: reduce)");
+      const canHover = mq("(hover: hover)");
+
+      /* কার্ডে কার্সর অনুসরণ: হালকা 3D টিল্ট + স্পটলাইট-কোঅর্ডিনেট
+         (ইভেন্ট ডেলিগেশন — ডাইনামিক রেন্ডার হওয়া কার্ডেও কাজ করে) */
+      if (canHover && !reduced) {
+        const TILT = ".book-card, .topic-card, .howto-card";
+        let cur = null;
+        let px = 0;
+        let py = 0;
+        let scheduled = false;
+        const resetTilt = () => {
+          if (cur) {
+            cur.style.transform = "";
+            cur.style.removeProperty("--mx");
+            cur.style.removeProperty("--my");
+            cur.classList.remove("tilting");
+            cur = null;
+          }
+        };
+        const applyTilt = () => {
+          scheduled = false;
+          if (!cur) return;
+          const r = cur.getBoundingClientRect();
+          const w = Math.max(1, r.width);
+          const h = Math.max(1, r.height);
+          const rx = ((0.5 - py / h) * 8).toFixed(2);
+          const ry = ((px / w - 0.5) * 10).toFixed(2);
+          cur.style.transform =
+            "translateY(-5px) rotateX(" + rx + "deg) rotateY(" + ry + "deg)";
+        };
+        document.addEventListener(
+          "pointermove",
+          (e) => {
+            const t = e.target;
+            const card = t && t.closest ? t.closest(TILT) : null;
+            if (card !== cur) {
+              resetTilt();
+              if (card) {
+                cur = card;
+                cur.classList.add("tilting");
+              }
+            }
+            if (!cur) return;
+            const r = cur.getBoundingClientRect();
+            px = e.clientX;
+            py = e.clientY;
+            cur.style.setProperty(
+              "--mx",
+              (((e.clientX - r.left) / Math.max(1, r.width)) * 100).toFixed(1) + "%"
+            );
+            cur.style.setProperty(
+              "--my",
+              (((e.clientY - r.top) / Math.max(1, r.height)) * 100).toFixed(1) + "%"
+            );
+            if (!scheduled) {
+              scheduled = true;
+              requestAnimationFrame(applyTilt);
+            }
+          },
+          { passive: true }
+        );
+        window.addEventListener("mouseleave", resetTilt);
+        window.addEventListener("blur", resetTilt);
+      }
+
+      /* হিরোর স্তর-প্যারালাক্স: স্ক্রলে ছবি-তলগুলো পার্থক্যে সরে */
+      if (!reduced) {
+        const photo = document.querySelector(".hero-photo");
+        const pattern = document.querySelector(".hero-pattern");
+        const mosque = document.querySelector(".hero-mosque");
+        if (photo || pattern || mosque) {
+          let pending = false;
+          window.addEventListener(
+            "scroll",
+            () => {
+              if (pending) return;
+              pending = true;
+              requestAnimationFrame(() => {
+                pending = false;
+                const y = Math.min(window.scrollY || 0, 700);
+                if (photo)
+                  photo.style.transform = "translate3d(0," + (y * 0.16).toFixed(1) + "px,0)";
+                if (pattern)
+                  pattern.style.transform =
+                    "translate3d(0," + (y * -0.07).toFixed(1) + "px,0)";
+                if (mosque)
+                  mosque.style.transform =
+                    "translate3d(0," + (y * -0.05).toFixed(1) + "px,0)";
+              });
+            },
+            { passive: true }
+          );
+        }
+      }
+    } catch (_) {
+      /* মোশন ব্যর্থ হলে সাইট স্বাভাবিক থাকবে */
+    }
+  }
+
   /* ---------- Init ---------- */
   initAnn();
+  initProMotion();
   renderHome();
 })();
