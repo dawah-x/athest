@@ -164,7 +164,9 @@
           .concat(s.rightPoints || [])
           .forEach((p) => expSplit(String(p)).forEach((t) => raw.push([t, si])));
       }
-      if (s.analogy) expSplit(s.analogy).forEach((t) => raw.push([t, si]));
+      if (s.analogy)
+        expSplit(typeof s.analogy === "object" ? s.analogy.text || "" : s.analogy)
+          .forEach((t) => raw.push([t, si]));
       if (s.type === "conclusion" || s.type === "intro") {
         (s.points || []).forEach((p) => expSplit(p).forEach((t) => raw.push([t, si])));
       }
@@ -656,6 +658,7 @@
     updateNoteDisplay();
     applyDetailsState();
     redrawAnn();
+    fitSlideCard();
     renderPresentOverview();
   }
 
@@ -1270,6 +1273,23 @@
     ctx.globalAlpha = 1;
   }
 
+  /* স্লাইড যেন স্ক্রল না হয়: কনটেন্ট বেশি হলে ধাপে ধাপে ছোট করে ফিট করা
+     (jsdom/লুকানো অবস্থায় clientHeight=0 → কোনো কাজ নয়) */
+  function fitSlideCard() {
+    try {
+      const card = $("#slideCard");
+      if (!card || !card.clientHeight) return;
+      card.style.zoom = "";
+      let z = 1;
+      while (z > 0.82 && card.scrollHeight > card.clientHeight + 2) {
+        z = Math.round((z - 0.04) * 100) / 100;
+        card.style.zoom = String(z);
+      }
+    } catch (_) {
+      /* zoom-সমর্থন না থাকলে স্বাভাবিক স্ক্রল থাকবে */
+    }
+  }
+
   function applyDetailsState() {
     $$("#slideCard details").forEach((d) => {
       d.open = allDetailsOpen;
@@ -1459,10 +1479,20 @@
         : "সব অতিরিক্ত ডিটেলস একসাথে খুলুন";
       applyDetailsState();
       redrawAnn(); /* ডিটেলস খোলা/বন্ধ হলে কার্ডের উচ্চতা বদলায় */
+      fitSlideCard();
     });
-    window.addEventListener("resize", redrawAnn);
+    const syncCard = () => {
+      redrawAnn();
+      fitSlideCard();
+    };
+    window.addEventListener("resize", syncCard);
     /* স্লাইডের ভেতরের যেকোনো <details> খোলা/বন্ধে কার্ডের উচ্চতা বদলায় */
-    $("#slideCard").addEventListener("toggle", redrawAnn, true);
+    $("#slideCard").addEventListener("toggle", syncCard, true);
+    /* ওয়েবফন্ট লোড হলে মাপ বদলায় — আবার ফিট */
+    try {
+      if (document.fonts && document.fonts.ready)
+        Promise.resolve(document.fonts.ready).then(() => syncCard(), () => {});
+    } catch (_) {}
   }
 
   /* ---------- v5 প্রফেশনাল মোশন: কার্সর-টিল্ট, স্পটলাইট, প্যারালাক্স ----------
@@ -1541,6 +1571,7 @@
       if (canHover && !reduced) {
         const hero = document.querySelector(".hero");
         const glow = document.querySelector(".hero-glow");
+        const heroContent = document.querySelector(".hero-content");
         if (hero && glow) {
           hero.addEventListener(
             "pointermove",
@@ -1552,13 +1583,46 @@
                 (e.clientY - r.top) / Math.max(1, r.height) - 0.5;
               glow.style.setProperty("--gx", (dx * 80).toFixed(1) + "px");
               glow.style.setProperty("--gy", (dy * 44).toFixed(1) + "px");
+              /* কনটেন্ট-স্তরে গভীরতা-প্যারালাক্স (3D ঝোঁক) */
+              if (heroContent)
+                heroContent.style.transform =
+                  "translate3d(" +
+                  (dx * 10).toFixed(1) +
+                  "px," +
+                  (dy * 7).toFixed(1) +
+                  "px,0) rotateY(" +
+                  (dx * 4).toFixed(2) +
+                  "deg) rotateX(" +
+                  (-dy * 3).toFixed(2) +
+                  "deg)";
             },
             { passive: true }
           );
           hero.addEventListener("pointerleave", () => {
             glow.style.removeProperty("--gx");
             glow.style.removeProperty("--gy");
+            if (heroContent) heroContent.style.transform = "";
           });
+        }
+      }
+
+      /* লাইভ-কণা: হিরোয় সোনালি অ্যাম্বিয়েন্ট কণা ভেসে ওঠে */
+      if (!reduced) {
+        const heroEl = document.querySelector(".hero");
+        if (heroEl && !heroEl.querySelector(".hero-particles")) {
+          const box = document.createElement("div");
+          box.className = "hero-particles";
+          box.setAttribute("aria-hidden", "true");
+          for (let i = 0; i < 14; i++) {
+            const p = document.createElement("i");
+            p.style.left = (3 + ((i * 7.3) % 93)).toFixed(1) + "%";
+            p.style.animationDuration = (7 + (i % 5) * 1.7).toFixed(1) + "s";
+            p.style.animationDelay = "-" + ((i * 1.37) % 9).toFixed(1) + "s";
+            p.style.setProperty("--dx", ((i % 3) - 1) * 26 + "px");
+            p.style.width = p.style.height = 3 + (i % 3) * 2 + "px";
+            box.appendChild(p);
+          }
+          heroEl.appendChild(box);
         }
       }
 

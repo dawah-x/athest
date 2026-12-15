@@ -2629,3 +2629,128 @@ html { text-rendering: optimizeLegibility; font-kerning: normal; }
   /* স্ক্রল-রিভিল না দেখা অংশও প্রিন্টে দৃশ্যমান হোক */
   .reveal { opacity: 1 !important; }
 }
+
+/* ============================================================
+   v7 — স্ক্রল-ফিক্স + লাইভ অ্যাম্বিয়েন্ট ও 3D স্তর
+   ============================================================ */
+
+/* ---------- স্লাইড স্ক্রল-মুক্ত: ঘন কিন্তো পাঠযোগ্য ছন্দ ---------- */
+.present-stage { padding: 12px 10px; }
+.slide-card { padding: clamp(14px, 2.2vw, 28px); }
+.slide-card h3 { margin-bottom: 10px; }
+.slide-kicker { margin-bottom: 6px; }
+.slide-points { gap: 9px; }
+.slide-points li { line-height: 1.62; }
+.pt-exp {
+  font-size: 0.76em;
+  line-height: 1.6;
+  margin-top: 3px;
+}
+
+/* ---------- হিরো: গভীরতার তল (JS প্যারালাক্স-লক্ষ্য) ---------- */
+.hero { perspective: 1300px; }
+.hero-content { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* ---------- লাইভ-কণা (JS দিয়ে ঢোকানো) ---------- */
+.hero-particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+.hero-particles i {
+  position: absolute;
+  bottom: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(240, 220, 140, 0.95), rgba(232, 199, 102, 0));
+  opacity: 0;
+  animation: particleRise linear infinite;
+}
+@keyframes particleRise {
+  0% { transform: translate3d(0, 0, 0) scale(0.6); opacity: 0; }
+  14% { opacity: 0.7; }
+  80% { opacity: 0.45; }
+  100% { transform: translate3d(var(--dx, 20px), -340px, 0) scale(1.15); opacity: 0; }
+}
+
+/* ---------- লাইভ-ঝলক: সেকশন-শিরোনামের সোনালি রেখায় বহমান আলো ---------- */
+.section-title.visible h2::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--gold-2),
+    #fff7db,
+    var(--gold),
+    transparent
+  );
+  background-size: 220% 100%;
+  animation: sheenFlow 3.6s linear infinite;
+}
+@keyframes sheenFlow {
+  from { background-position: 220% 0; }
+  to { background-position: -220% 0; }
+}
+
+/* ---------- স্ট্যাট-চিপ: মাঝেমধ্যে সোনালি ঝলক (লাইভ) ---------- */
+.hero-stats .stat-chip { position: relative; overflow: hidden; }
+.hero-stats .stat-chip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 34%,
+    rgba(255, 255, 255, 0.13) 50%,
+    transparent 66%
+  );
+  transform: translateX(-130%);
+  animation: chipSheen 7.5s ease-in-out infinite;
+  pointer-events: none;
+}
+.hero-stats .stat-chip:nth-child(2)::after { animation-delay: 1.4s; }
+.hero-stats .stat-chip:nth-child(3)::after { animation-delay: 2.8s; }
+@keyframes chipSheen {
+  0%, 70% { transform: translateX(-130%); }
+  86%, 100% { transform: translateX(130%); }
+}
+
+/* ---------- হাউ-টো আইকন: স্থায়ী ভাসমান (লাইভ) ---------- */
+.howto-icon { animation: iconBob 3.6s ease-in-out infinite; }
+@keyframes iconBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+/* ---------- স্লাইড-কার্ডের অ্যাকসেন্ট: শ্বাস-কম্পন (লাইভ) ---------- */
+.slide-card::after { animation: cardBreathe 5.5s ease-in-out infinite; }
+@keyframes cardBreathe {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+/* ---------- ব্র্যান্ড-চিহ্ন: সোনালি জ্বালা (লাইভ) ---------- */
+.brand-mark { animation: markGlow 4.8s ease-in-out infinite; }
+@keyframes markGlow {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(232, 199, 102, 0)); }
+  50% { filter: drop-shadow(0 0 9px rgba(232, 199, 102, 0.55)); }
+}
+
+/* ---------- অলঙ্কার: সূক্ষ্ম কম্পন ---------- */
+.ornament { display: inline-block; animation: ornSway 6s ease-in-out infinite; }
+@keyframes ornSway {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* ---------- মুদ্রণ ও ঝাঁকুনি-সুরক্ষা ---------- */
+@media print {
+  #slideCard { zoom: 1 !important; }
+  .hero-particles { display: none !important; }
+  .section-title.visible h2::after,
+  .hero-stats .stat-chip::after,
+  .howto-icon,
+  .slide-card::after,
+  .brand-mark,
+  .ornament { animation: none !important; }
+}
