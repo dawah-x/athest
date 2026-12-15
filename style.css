@@ -2192,3 +2192,30 @@ body { font-size: 16.5px; }
   .ann-colors i { width: 18px; height: 18px; }
   .ann-sep { min-height: 22px; }
 }
+
+/* ============================================================
+   স্ক্রল-মুক্ত স্লাইড লেআউট — সংকুচিত ছন্দ (বিস্তারিত ব্যাখ্যাসহ)
+   ============================================================ */
+.present-stage { padding: 14px 12px; }
+.slide-card { padding: clamp(16px, 2.4vw, 30px); }
+.slide-card h3 {
+  font-size: clamp(18px, 2.3vw, 25px);
+  line-height: 1.35;
+  margin-bottom: 12px;
+}
+.slide-kicker { font-size: 12px; margin-bottom: 7px; letter-spacing: 0.07em; }
+.slide-points { gap: 11px; }
+.slide-points li {
+  font-size: clamp(14px, 1.6vw, 16px);
+  line-height: 1.65;
+}
+.pt-exp {
+  font-size: 0.79em;
+  line-height: 1.7;
+  margin-top: 4px;
+  padding-left: 11px;
+}
+.slide-card p { line-height: 1.75; }
+@media print {
+  .slide-card { overflow: visible; }
+}

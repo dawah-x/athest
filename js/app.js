@@ -112,16 +112,23 @@
   const expSplit = (s) =>
     String(s).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
       .split(/।\s*/).map((x) => x.trim()).filter((x) => x.length >= 25);
-  const expClean = (s) => {
+  const expClean = (s, cap = 300) => {
     let t = String(s).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
       .replace(/^(বলার\s*সময়\s*মনে\s*রাখুন|→\s*সেতু|দৃষ্টান্ত|সীমা)\s*[:：-]\s*/, "");
-    if (t.length > 240) t = t.slice(0, 237).replace(/\s+\S*$/, "") + "…";
+    if (t.length > cap) t = t.slice(0, cap - 3).replace(/\s+\S*$/, "") + "…";
     return /[।!?…]$/.test(t) ? t : t + "।";
   };
+  /* প্রশ্নোত্তরের উত্তর — কমা-ভাগ করা তালিকা */
+  const expSplitAns = (s) =>
+    String(s).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
+      .split(/[,;]\s*|।\s*/).map((x) => x.trim()).filter((x) => x.length >= 25);
   const expLabel = (t) => {
     const m = String(t).replace(/<[^>]+>/g, "").match(/^\s*([^\s:]{2,32}[:：])\s*/);
     return m ? m[1].replace(/[:：]/g, "").trim() : "";
   };
+  /* ভাগ-করার সাফিক্স (1/2) ছাড়া শিরোনাম — ব্যাখ্যায় ব্যবহারের জন্য */
+  const expHead = (s) =>
+    String(s || "").replace(/\s*\(\d+\/\d+\)\s*$/, "").trim().slice(0, 70);
   /* প্রি-টোকেনাইজড ক্যান্ডিডেট */
   const expMkCand = (text) => ({ t: expClean(text), toks: new Set(expTok(text)), label: expLabel(text) });
   const expMatch = (ptToks, ptLabel, c) => {
@@ -138,7 +145,7 @@
     const labelHit = ptLabel && c.label && ptLabel === c.label;
     if (labelHit) { sc += 2; rare += 1; }
     const ok = labelHit || (rare >= 1 && sc >= 2) || rare >= 2 || sc >= 4;
-    return { v: sc + rare * 2 + (labelHit ? 6 : 0), ok };
+    return { v: sc + rare * 2 + (labelHit ? 6 : 0), ok, sc, rare, labelHit: !!labelHit };
   };
   const expIdxCache = new Map();
   function topicExpIndex(topic) {
@@ -148,18 +155,28 @@
       if (s.type === "refs" || (s.heading || "").startsWith("রেফারেন্স")) return;
       if (s.fallback) expSplit(s.fallback).forEach((t) => raw.push([t, -1]));
       if (s.claim) expSplit(s.claim).forEach((t) => raw.push([t, si]));
+      if (s.type === "qa" && s.answer)
+        expSplitAns(s.answer).forEach((t) => raw.push([t, si]));
+      if (s.type === "quote" && s.text)
+        expSplit(s.text).forEach((t) => raw.push([t, si]));
+      if (s.type === "compare") {
+        (s.leftPoints || [])
+          .concat(s.rightPoints || [])
+          .forEach((p) => expSplit(String(p)).forEach((t) => raw.push([t, si])));
+      }
+      if (s.analogy) expSplit(s.analogy).forEach((t) => raw.push([t, si]));
       if (s.type === "conclusion" || s.type === "intro") {
         (s.points || []).forEach((p) => expSplit(p).forEach((t) => raw.push([t, si])));
       }
       (s.points || []).forEach((p) => {
-        const t = expClean(p);
-        if (t.length >= 40) raw.push([t, si]);
+        const t = expClean(p, 300);
+        if (t.length >= 25) raw.push([t, si]);
       });
     });
     const seen = new Set();
     const uniq = [];
     raw.forEach(([t, si]) => {
-      if (uniq.length >= 500) return;
+      if (uniq.length >= 700) return;
       if (seen.has(t)) return;
       seen.add(t);
       uniq.push({ ...expMkCand(t), si });
@@ -168,9 +185,9 @@
     return uniq;
   }
   const EXP_TPL = [
-    (h) => `«${h}» আলোচনায় এটি স্বতন্ত্র একটি ধাপ — পুরো যুক্তিটি পরের স্লাইডগুলোতে ধাপে ধাপে এগিয়ে যায়।`,
-    (h) => `এই পয়েন্টটি «${h}»-এর মূল দাবির দিকনির্দেশক — প্রমাণ ও প্রয়োগ পরবর্তী স্লাইডে দেখানো হয়েছে।`,
-    (h) => `সংক্ষেপে: «${h}» এই ধাপটি থেকেই পরবর্তী প্রমাণ-ধারার ভিত্তি তৈরি হয়।`,
+    (h) => `«${h}» আলোচনার একটি স্বতন্ত্র ধাপ — এখানে যে কথাটি তোলা হয়েছে তার পেছনের যুক্তিটি পরের স্লাইডগুলোতে প্রমাণ ও উদাহরণসহ ধাপে ধাপে বিশদভাবে দেখানো হয়। ক্রমানুসারে এগিয়ে গেলে পুরো টপিকের চিত্রটি স্পষ্ট হয়ে যায়।`,
+    (h) => `এই পয়েন্টটি «${h}»-এর মূল দাবির দিকনির্দেশক; প্রসঙ্গটি পুরোপুরি বোঝার জন্য সংশ্লিষ্ট তথ্য, প্রমাণ ও প্রয়োগ পরবর্তী স্লাইডগুলোতে বিস্তারিত আলোচনা করা হয়েছে। একই ধারায় পরের পয়েন্টগুলো পড়লে বিষয়টি জোড়ায় বোঝা যায়।`,
+    (h) => `সংক্ষেপে: «${h}» এই ধাপটি থেকেই পরবর্তী প্রমাণ-ধারার ভিত্তি তৈরি হয় — পরের স্লাইডগুলোতে যুক্তির বিশদ বিশ্লেষণ, প্রতিউত্তর ও সারসংক্ষেপ দেওয়া আছে, সেগুলো মিলিয়ে পুরো বিষয়টি একটানা পড়ে অকুণ্ঠে বুঝে ফেলা যায়।`,
   ];
   function pointExplanation(slide, topic, pt, used) {
     const ptToks = new Set(expTok(pt));
@@ -190,15 +207,67 @@
       if (ptT.length >= 30 && c.t.includes(ptT.slice(0, 30))) continue;
       if (c.t.length >= 30 && ptT.includes(c.t.slice(0, 30))) continue;
       const r = expMatch(ptToks, ptLabel, c);
-      if (r.ok) scored.push({ t: c.t, v: r.v + (own ? 4 : 0), src: own ? "own" : "topic" });
+      const loose = r.labelHit || r.rare >= 1 || r.sc >= 2;
+      if (r.ok || loose)
+        scored.push({
+          t: c.t,
+          v: r.v + (own ? 4 : 0),
+          src: own ? "own" : "topic",
+          toks: c.toks,
+          strict: r.ok,
+        });
     }
     scored.sort((a, b) => b.v - a.v);
+    /* সর্বোচ্চ ৩টি পারস্পরিক-ভিন্ন বাক্য মিলিয়ে বিস্তারিত অনুচ্ছেদ;
+       প্রথমটি কড়া মিল হতে হবে, পরেরগুলো তুলনামূলক ঢিলে মিলেও চলবে */
+    const picked = [];
     for (const s of scored) {
+      if (picked.length >= 3) break;
+      if (picked.length === 0 && !s.strict) continue;
       if (used && used.has(s.t)) continue;
-      if (used) used.add(s.t);
-      return { text: s.t, src: s.src };
+      let tooSimilar = false;
+      for (const p of picked) {
+        let shared = 0;
+        for (const w of s.toks) if (p.toks.has(w)) shared++;
+        const mn = Math.min(s.toks.size, p.toks.size) || 1;
+        if (shared >= 4 && shared / mn > 0.62) {
+          tooSimilar = true;
+          break;
+        }
+      }
+      if (tooSimilar) continue;
+      picked.push(s);
     }
-    const h = String(slide.heading || "").slice(0, 70);
+    if (picked.length) {
+      let text = picked[0].t;
+      let src = picked[0].src;
+      if (used) used.add(picked[0].t);
+      for (let i = 1; i < picked.length; i++) {
+        if ((text + " " + picked[i].t).length > 560) break;
+        text += " " + picked[i].t;
+        if (picked[i].src === "own") src = "own";
+        if (used) used.add(picked[i].t);
+      }
+      /* এক বাক্যেই থেকে গেলে শিরোনাম-ভিত্তিক প্রসঙ্গ যোগ করে বিস্তারিত করা */
+      if (text.length < 260) {
+        const h = expHead(slide.heading);
+        let k = 0;
+        for (const ch of String(pt)) k = (k + ch.charCodeAt(0) + text.length) % 997;
+        let add = EXP_TPL[k % EXP_TPL.length](h);
+        if (used) {
+          let g = 0;
+          while (used.has(add) && g < 3) {
+            k++;
+            add = EXP_TPL[k % EXP_TPL.length](h);
+            g++;
+          }
+          used.add(add);
+        }
+        if ((text + " " + add).length <= 560) text += " " + add;
+      }
+      return { text, src };
+    }
+    const h = expHead(slide.heading);
     let k = 0;
     for (const ch of String(pt)) k = (k + ch.charCodeAt(0)) % 997;
     let tpl = EXP_TPL[k % EXP_TPL.length](h);
