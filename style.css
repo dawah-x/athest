@@ -1155,7 +1155,7 @@ body { font-size: 16.5px; }
 .btn { border-radius: 12px; font-size: 15.5px; padding: 10px 20px; }
 
 /* ---------- হিরো (হোম) ---------- */
-.hero { padding: 84px 22px 58px; }
+.hero { padding: 64px 22px 58px; }
 .hero h1 {
   font-size: clamp(34px, 5.4vw, 58px);
   line-height: 1.42;
@@ -1360,7 +1360,7 @@ body { font-size: 16.5px; }
 @media (max-width: 900px) {
   .slide-card h3 { font-size: clamp(22px, 5vw, 30px); }
   .slide-points li { font-size: clamp(15.5px, 3.6vw, 19px); }
-  .hero { padding: 60px 18px 44px; }
+  .hero { padding: 46px 18px 44px; }
   .search-box input { width: 140px; }
 }
 @media (max-width: 640px) {
@@ -1696,7 +1696,10 @@ body { font-size: 16.5px; }
   background: radial-gradient(circle, rgba(159, 143, 232, 0.26), transparent 65%);
   animation: orbFloat 11s ease-in-out infinite alternate-reverse;
 }
-.hero > * { position: relative; z-index: 1; }
+/* নোট: .hero > * { position: relative } রুল আগে ছিল — সেটি ভুল ছিল:
+   .hero-glow/.hero-pattern/.hero-mosque-এর absolute position ভেঙে
+   glow-এর 340px ফ্লো-স্পেস লেখাকে ~340px নিচে ঠেলে দিত। প্রতিটি সন্তানের
+   নিজের position রুল আছে, তাই এই সাধারণ রুল প্রয়োজন নেই। */
 @keyframes orbFloat {
   from { transform: translate3d(0, 0, 0) scale(1); }
   to { transform: translate3d(30px, 22px, 0) scale(1.08); }
