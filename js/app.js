@@ -87,18 +87,6 @@
   }
 
   /* ---------- Slide HTML ---------- */
-  /* পয়েন্টগুলোকে বাক্য-ধারায় গোড়া — হেডলাইনের নিচে বিস্তারিত অনুচ্ছেদ */
-  function proseJoin(items) {
-    return items
-      .map((t) => {
-        const plain = String(t).replace(/<[^>]+>/g, "").trim();
-        if (!plain) return "";
-        return /[।!?…”»)\]]$/.test(plain) ? String(t) : String(t) + "।";
-      })
-      .filter(Boolean)
-      .join(" ");
-  }
-
   function slideInnerHTML(slide, topic, idx) {
     const kicker = SLIDE_TYPE_LABEL[slide.type] || "স্লাইড";
     let body = "";
