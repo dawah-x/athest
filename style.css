@@ -2228,3 +2228,270 @@ body { font-size: 16.5px; }
 @media print {
   .slide-card { overflow: visible; }
 }
+
+/* ============================================================
+   v5 — প্রফেশনাল গ্লো-আপ: টাইপোগ্রাফি সংশোধন, গভীরতা ও 3D মোশন
+   ============================================================ */
+
+/* ---------- টাইপোগ্রাফি: পঠনযোগ্যতা ও ছন্দ ---------- */
+h1, h2, h3, h4 { text-wrap: balance; }
+p { text-wrap: pretty; orphans: 3; widows: 3; }
+.hero h1, .section-title h2, .page-head h2, .book-card h3, .topic-card h3 {
+  letter-spacing: -0.01em;
+}
+.hero h1 { line-height: 1.3; }
+.section-title h2 { line-height: 1.4; margin-bottom: 8px; }
+.section-title p { line-height: 1.75; }
+.hero-desc { line-height: 1.85; }
+.book-card h3, .topic-card h3 { line-height: 1.42; }
+.slide-row h4 { line-height: 1.45; }
+/* আরবি বিসমিল্লাহ — নস্খ ফন্ট, যোগ-মিলন ভাঙা নয় */
+.hero-eyebrow {
+  font-family: "Noto Naskh Arabic", "Hind Siliguri", serif;
+  letter-spacing: 0;
+  font-size: 21px;
+  line-height: 2;
+}
+.site-footer p { color: #8b8b98; line-height: 1.8; }
+.stat-chip b, .slide-counter, .present-meta span { font-variant-numeric: tabular-nums; }
+.stat-chip span { letter-spacing: 0.02em; }
+
+/* ---------- দৃশ্যগভীরতা: perspective তল ---------- */
+.book-grid, .topic-grid, .howto-grid, .hero-content, .slide-list {
+  perspective: 1100px;
+}
+.present-stage {
+  perspective: 1700px;
+  perspective-origin: 50% 45%;
+}
+
+/* ---------- হিরো: 3D প্রবেশ-কোরিওগ্রাফি (heroUp উন্নত) ---------- */
+@keyframes heroUp {
+  from { opacity: 0; transform: translateY(40px) rotateX(17deg) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.hero-content { transform-style: preserve-3d; }
+
+/* ---------- ভিউ-প্রবেশ: হালকা 3D ঝোঁক ---------- */
+@keyframes viewIn {
+  from { opacity: 0; transform: translateY(18px) rotateX(6deg) scale(0.99); transform-origin: 50% 0%; }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- কার্ড-ডিল: গ্রিড এন্ট্রান্স (ধাপে ধাপে) ---------- */
+@keyframes cardDeal {
+  from { opacity: 0; transform: translateY(46px) rotateX(15deg) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+#bookGrid .book-card {
+  animation: cardDeal 0.75s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+#bookGrid .book-card:nth-child(1) { animation-delay: 0.05s; }
+#bookGrid .book-card:nth-child(2) { animation-delay: 0.13s; }
+#bookGrid .book-card:nth-child(3) { animation-delay: 0.21s; }
+#bookGrid .book-card:nth-child(4) { animation-delay: 0.29s; }
+#bookGrid .book-card:nth-child(5) { animation-delay: 0.37s; }
+#topicGrid .topic-card, #searchGrid .topic-card {
+  animation: cardDeal 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+#topicGrid .topic-card:nth-child(1) { animation-delay: 0.04s; }
+#topicGrid .topic-card:nth-child(2) { animation-delay: 0.09s; }
+#topicGrid .topic-card:nth-child(3) { animation-delay: 0.14s; }
+#topicGrid .topic-card:nth-child(4) { animation-delay: 0.19s; }
+#topicGrid .topic-card:nth-child(5) { animation-delay: 0.24s; }
+#topicGrid .topic-card:nth-child(6) { animation-delay: 0.29s; }
+#topicGrid .topic-card:nth-child(7) { animation-delay: 0.34s; }
+#topicGrid .topic-card:nth-child(8) { animation-delay: 0.39s; }
+#topicGrid .topic-card:nth-child(n+9) { animation-delay: 0.44s; }
+#slideList .slide-row {
+  animation: rowIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes rowIn {
+  from { opacity: 0; transform: translateX(-18px); }
+  to { opacity: 1; transform: none; }
+}
+#slideList .slide-row:nth-child(1) { animation-delay: 0.03s; }
+#slideList .slide-row:nth-child(2) { animation-delay: 0.07s; }
+#slideList .slide-row:nth-child(3) { animation-delay: 0.11s; }
+#slideList .slide-row:nth-child(4) { animation-delay: 0.15s; }
+#slideList .slide-row:nth-child(5) { animation-delay: 0.19s; }
+#slideList .slide-row:nth-child(6) { animation-delay: 0.23s; }
+#slideList .slide-row:nth-child(7) { animation-delay: 0.27s; }
+#slideList .slide-row:nth-child(8) { animation-delay: 0.31s; }
+#slideList .slide-row:nth-child(n+9) { animation-delay: 0.35s; }
+
+/* ---------- কার্সর-টিল্ট + স্পটলাইট (JS কোঅর্ডিনেট দেয়) ---------- */
+.book-card, .topic-card, .howto-card {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+/* টিল্ট চালু থাকলে দ্রুত অনুসরণ; বন্ধ হলে নিজস্ব ট্রানজিশনে ফিরে (reveal অক্ষত) */
+.book-card.tilting, .topic-card.tilting, .howto-card.tilting {
+  transition: transform 0.12s ease-out;
+}
+.book-card::after, .topic-card::after, .howto-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mx, 32%) var(--my, 18%),
+    rgba(232, 199, 102, 0.1),
+    rgba(232, 199, 102, 0.03) 42%,
+    transparent 64%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.book-card:hover::after, .topic-card:hover::after, .howto-card:hover::after {
+  opacity: 1;
+}
+
+/* ---------- ডেপথ: কভার ও অলঙ্কার পপ ---------- */
+.book-cover {
+  transform: translateZ(26px);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.book-card:hover .book-cover {
+  transform: translateZ(44px) scale(1.03);
+}
+.topic-card { overflow: hidden; }
+.topic-cover { transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+.topic-card:hover .topic-cover { transform: scale(1.07); }
+.book-card::before {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s;
+}
+.book-card:hover::before {
+  transform: translateZ(30px) rotate(6deg);
+  opacity: 0.12;
+}
+
+/* ---------- স্লাইড: 3D ট্রানজিশন (anim-next/prev উন্নত) ---------- */
+@keyframes slide3dNext {
+  from { opacity: 0; transform: translateX(60px) rotateY(-9deg) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes slide3dPrev {
+  from { opacity: 0; transform: translateX(-60px) rotateY(9deg) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+.anim-next { animation: slide3dNext 0.48s cubic-bezier(0.22, 1, 0.36, 1); }
+.anim-prev { animation: slide3dPrev 0.48s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* ---------- বাটন: স্পর্শ-গভীরতা ও জ্বালা ---------- */
+.btn {
+  transform-style: preserve-3d;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease, color 0.2s ease, box-shadow 0.25s ease,
+    background 0.2s ease;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 12px 26px -14px rgba(0, 0, 0, 0.8); }
+.btn:active { transform: translateY(1px) scale(0.985); }
+.btn-primary { position: relative; overflow: hidden; }
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.38) 50%, transparent 68%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+.btn-primary:hover::after {
+  transform: translateX(130%);
+  transition: transform 0.75s ease;
+}
+
+/* ---------- ফ্যাব ও অ্যানোটেশন-টুলবার ---------- */
+.fab { transition: transform 0.24s cubic-bezier(0.22, 1.4, 0.4, 1), border-color 0.2s, box-shadow 0.24s; }
+.fab:hover { transform: translateY(-3px) rotate(-7deg) scale(1.08); }
+.fab:active { transform: scale(0.93); }
+.fab.active { transform: rotate(6deg) scale(1.05); }
+@keyframes pop3d {
+  from { opacity: 0; transform: translateY(16px) rotateX(-18deg) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+.ann-toolbar:not(.hidden) {
+  animation: pop3d 0.4s cubic-bezier(0.22, 1.35, 0.36, 1);
+  transform-origin: bottom right;
+}
+
+/* ---------- স্ট্যাট-চিপ: ফ্লিপ-ইন ---------- */
+@keyframes chipFlip {
+  from { opacity: 0; transform: translateY(22px) rotateX(-32deg); }
+  to { opacity: 1; transform: none; }
+}
+.hero-stats .stat-chip {
+  animation: chipFlip 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transform-style: preserve-3d;
+}
+.hero-stats .stat-chip:nth-child(1) { animation-delay: 0.38s; }
+.hero-stats .stat-chip:nth-child(2) { animation-delay: 0.5s; }
+.hero-stats .stat-chip:nth-child(3) { animation-delay: 0.62s; }
+
+/* ---------- সেকশন-শিরোনাম: সোনালি রেখা অঙ্কন ---------- */
+.section-title h2::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 2px;
+  margin: 12px auto 0;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+.section-title.visible h2::after { transform: scaleX(1); }
+
+/* ---------- হাউ-টো আইকন: স্পর্শে কম্পন ---------- */
+@keyframes iconWiggle {
+  0%, 100% { transform: rotate(0) scale(1); }
+  30% { transform: rotate(-9deg) scale(1.14); }
+  60% { transform: rotate(7deg) scale(1.08); }
+}
+.howto-card:hover .howto-icon { animation: iconWiggle 0.55s ease; }
+
+/* ---------- ওভারভিউ-থাম্ব: বর্তমানের জ্বালা ---------- */
+@keyframes thumbGlow {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(232, 199, 102, 0.55); }
+  50% { box-shadow: 0 0 14px 1px rgba(232, 199, 102, 0.4); }
+}
+.ov-slide-thumb.current { animation: thumbGlow 2.6s ease-in-out infinite; }
+.ov-slide-thumb { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, color 0.2s, box-shadow 0.25s; }
+.ov-slide-thumb:hover { transform: translateY(-2px) scale(1.03); }
+
+/* ---------- হেডার স্ক্রল-গ্লো ---------- */
+.site-header.scrolled {
+  box-shadow: 0 16px 36px -20px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(232, 199, 102, 0.16);
+}
+
+/* ---------- ফুটার-অলঙ্কার: ভাসমান ---------- */
+.footer-ornament {
+  display: inline-block;
+  animation: ornFloat 5.5s ease-in-out infinite;
+}
+@keyframes ornFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(9deg); }
+}
+
+/* ---------- ফোকাস: সোনালি ছায়া ---------- */
+:focus-visible { box-shadow: 0 0 16px rgba(232, 199, 102, 0.28); }
+
+/* ---------- উপস্থাপনা: টপবার/বটমবার সূক্ষ্ম গভীরতা ---------- */
+.present-topbar { box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.9); }
+.present-bottombar { box-shadow: 0 -10px 30px -18px rgba(0, 0, 0, 0.9); }
+
+/* ---------- মুদ্রণ ও ছোট-পর্দা নিরাপত্তা ---------- */
+@media print {
+  .book-card, .topic-card, .howto-card, .slide-row, .stat-chip,
+  .footer-ornament, .ov-slide-thumb.current {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+@media (hover: none) {
+  .book-card, .topic-card, .howto-card { will-change: auto; }
+}
