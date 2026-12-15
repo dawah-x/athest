@@ -86,6 +86,134 @@
     );
   }
 
+  /* ---------- পয়েন্ট-ব্যাখ্যা: নিজস্ব উপাত্ত → টপিকের অন্য স্লাইড → কাঠামোগত ফ্রেম ---------- */
+  const EXP_STOP = new Set([
+    "থেকে","জন্য","করে","হয়ে","দিয়ে","সঙ্গে","মধ্যে","একটি","একটা","তারা","করেন","হলো","আরও","ইত্যাদি","মতো","মত","হিসেবে","ছাড়া","সবার","কোনো","কোন","থাকে","দেয়া","করার","হওয়া","যাওয়া","হয়েছে","ছিলেন","বলেছে","দেখায়","দেখে","নিয়ে","এখানে","সেখানে","যেকোনো","প্রতিটি","আমাদের","আপনাদের",
+  ]);
+  const expTok = (s) =>
+    String(s).replace(/<[^>]+>/g, " ").split(/[^\u0980-\u09FF]+/).filter((w) => w.length >= 4 && !EXP_STOP.has(w));
+  const expScore = (a, b) => {
+    const ta = expTok(a);
+    const tb = expTok(b);
+    if (!ta.length || !tb.length) return { v: 0, ok: false };
+    const setB = new Set(tb);
+    let sc = 0, rare = 0;
+    for (const w of ta) {
+      let hit = setB.has(w);
+      if (!hit && w.length >= 5) {
+        for (const v of setB) {
+          if (v.length >= 5 && w.slice(0, 5) === v.slice(0, 5)) { hit = true; break; }
+        }
+      }
+      if (hit) { sc++; if (w.length >= 6) rare++; }
+    }
+    return { v: sc + rare * 2, ok: rare >= 1 || sc >= 2 };
+  };
+  const expSplit = (s) =>
+    String(s).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
+      .split(/।\s*/).map((x) => x.trim()).filter((x) => x.length >= 25);
+  const expClean = (s) => {
+    let t = String(s).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
+      .replace(/^(বলার\s*সময়\s*মনে\s*রাখুন|→\s*সেতু|দৃষ্টান্ত|সীমা)\s*[:：-]\s*/, "");
+    if (t.length > 240) t = t.slice(0, 237).replace(/\s+\S*$/, "") + "…";
+    return /[।!?…]$/.test(t) ? t : t + "।";
+  };
+  const expLabel = (t) => {
+    const m = String(t).replace(/<[^>]+>/g, "").match(/^\s*([^\s:]{2,32}[:：])\s*/);
+    return m ? m[1].replace(/[:：]/g, "").trim() : "";
+  };
+  /* প্রি-টোকেনাইজড ক্যান্ডিডেট */
+  const expMkCand = (text) => ({ t: expClean(text), toks: new Set(expTok(text)), label: expLabel(text) });
+  const expMatch = (ptToks, ptLabel, c) => {
+    let sc = 0, rare = 0;
+    for (const w of ptToks) {
+      let hit = c.toks.has(w);
+      if (!hit && w.length >= 5) {
+        for (const v of c.toks) {
+          if (v.length >= 5 && w.slice(0, 5) === v.slice(0, 5)) { hit = true; break; }
+        }
+      }
+      if (hit) { sc++; if (w.length >= 6) rare++; }
+    }
+    const labelHit = ptLabel && c.label && ptLabel === c.label;
+    if (labelHit) { sc += 2; rare += 1; }
+    const ok = labelHit || (rare >= 1 && sc >= 2) || rare >= 2 || sc >= 4;
+    return { v: sc + rare * 2 + (labelHit ? 6 : 0), ok };
+  };
+  const expIdxCache = new Map();
+  function topicExpIndex(topic) {
+    if (expIdxCache.has(topic.id)) return expIdxCache.get(topic.id);
+    const raw = [];
+    topic.slides.forEach((s, si) => {
+      if (s.type === "refs" || (s.heading || "").startsWith("রেফারেন্স")) return;
+      if (s.fallback) expSplit(s.fallback).forEach((t) => raw.push([t, -1]));
+      if (s.claim) expSplit(s.claim).forEach((t) => raw.push([t, si]));
+      if (s.type === "conclusion" || s.type === "intro") {
+        (s.points || []).forEach((p) => expSplit(p).forEach((t) => raw.push([t, si])));
+      }
+      (s.points || []).forEach((p) => {
+        const t = expClean(p);
+        if (t.length >= 40) raw.push([t, si]);
+      });
+    });
+    const seen = new Set();
+    const uniq = [];
+    raw.forEach(([t, si]) => {
+      if (uniq.length >= 500) return;
+      if (seen.has(t)) return;
+      seen.add(t);
+      uniq.push({ ...expMkCand(t), si });
+    });
+    expIdxCache.set(topic.id, uniq);
+    return uniq;
+  }
+  const EXP_TPL = [
+    (h) => `«${h}» আলোচনায় এটি স্বতন্ত্র একটি ধাপ — পুরো যুক্তিটি পরের স্লাইডগুলোতে ধাপে ধাপে এগিয়ে যায়।`,
+    (h) => `এই পয়েন্টটি «${h}»-এর মূল দাবির দিকনির্দেশক — প্রমাণ ও প্রয়োগ পরবর্তী স্লাইডে দেখানো হয়েছে।`,
+    (h) => `সংক্ষেপে: «${h}» এই ধাপটি থেকেই পরবর্তী প্রমাণ-ধারার ভিত্তি তৈরি হয়।`,
+  ];
+  function pointExplanation(slide, topic, pt, used) {
+    const ptToks = new Set(expTok(pt));
+    const ptLabel = expLabel(pt);
+    const ptT = expClean(pt);
+    const slideIdx = topic.slides.indexOf(slide);
+    const cands = [];
+    if (slide.fallback) expSplit(slide.fallback).forEach((t) => cands.push({ c: expMkCand(t), own: true }));
+    topicExpIndex(topic).forEach((c) => {
+      if (c.si === slideIdx) return; /* একই স্লাইডের পয়েন্ট — বাদ */
+      cands.push({ c, own: false });
+    });
+    const scored = [];
+    for (const { c, own } of cands) {
+      /* প্রায় অভিন্ন লেখা = পুনরাবৃত্তি, ব্যাখ্যা নয় */
+      if (c.t === ptT) continue;
+      if (ptT.length >= 30 && c.t.includes(ptT.slice(0, 30))) continue;
+      if (c.t.length >= 30 && ptT.includes(c.t.slice(0, 30))) continue;
+      const r = expMatch(ptToks, ptLabel, c);
+      if (r.ok) scored.push({ t: c.t, v: r.v + (own ? 4 : 0), src: own ? "own" : "topic" });
+    }
+    scored.sort((a, b) => b.v - a.v);
+    for (const s of scored) {
+      if (used && used.has(s.t)) continue;
+      if (used) used.add(s.t);
+      return { text: s.t, src: s.src };
+    }
+    const h = String(slide.heading || "").slice(0, 70);
+    let k = 0;
+    for (const ch of String(pt)) k = (k + ch.charCodeAt(0)) % 997;
+    let tpl = EXP_TPL[k % EXP_TPL.length](h);
+    if (used) {
+      let guard = 0;
+      while (used.has(tpl) && guard < 3) {
+        k++;
+        tpl = EXP_TPL[k % EXP_TPL.length](h);
+        guard++;
+      }
+      used.add(tpl);
+    }
+    return { text: tpl, src: "tpl" };
+  }
+
   /* ---------- Slide HTML ---------- */
   function slideInnerHTML(slide, topic, idx) {
     const kicker = SLIDE_TYPE_LABEL[slide.type] || "স্লাইড";
@@ -225,10 +353,23 @@
       body = `<div class="slide-grid"><div class="slide-text">${body}</div></div>`;
     }
 
-    return `<p class="slide-kicker type-${slide.type}">${kicker} · স্লাইড ${bn(idx + 1)}/${bn(topic.slides.length)}</p>
+    let out = `<p class="slide-kicker type-${slide.type}">${kicker} · স্লাইড ${bn(idx + 1)}/${bn(topic.slides.length)}</p>
       <h3>${slide.heading}</h3>
       ${body}
       <img class="slide-orn" src="images/gen/ornament-${pad3(strHash((topic ? topic.id : "") + "|" + idx) % 400)}.svg" alt="" aria-hidden="true">`;
+
+    /* প্রতিটি পয়েন্টের নিচে তার বিস্তারিত ব্যাখ্যা — রেফারেন্স-তালিকা ব্যতীত */
+    if (slide.type !== "refs" && !(slide.heading || "").startsWith("রেফারেন্স")) {
+      out = out.replace(/<ul class="slide-points">([\s\S]*?)<\/ul>/g, (m, inner) => {
+        const used = new Set();
+        const withExp = inner.replace(/<li>([\s\S]*?)<\/li>/g, (mm, pt) => {
+          const ex = pointExplanation(slide, topic, pt, used);
+          return `<li>${pt}<span class="pt-exp" data-src="${ex.src}">${ex.text}</span></li>`;
+        });
+        return `<ul class="slide-points">${withExp}</ul>`;
+      });
+    }
+    return out;
   }
 
   function slidePreviewText(slide) {
