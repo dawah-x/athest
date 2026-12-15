@@ -850,12 +850,54 @@
     const overviewGridOpen = !$("#presentOverview").classList.contains("hidden");
 
     if (e.key === "Escape") {
+      const tbA = $("#annToolbar");
+      if (tbA && !tbA.classList.contains("hidden")) {
+        tbA.classList.add("hidden");
+        setAnnTool(null);
+        return;
+      }
       if (overviewGridOpen) $("#presentOverview").classList.add("hidden");
       else if (overviewOpen) closeOverview();
       else if (presentOpen) exitPresentation();
       return;
     }
     if (!presentOpen || overviewOpen || overviewGridOpen) return;
+
+    /* আঁকাআঁকির শর্টকাট — টুলবার খোলা থাকলে */
+    const tbAnn = $("#annToolbar");
+    const annOpen = tbAnn && !tbAnn.classList.contains("hidden");
+    if (annOpen) {
+      if ((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "Z")) {
+        e.preventDefault();
+        if (e.shiftKey) annRedoFn();
+        else annUndoFn();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && (e.key === "y" || e.key === "Y")) {
+        e.preventDefault();
+        annRedoFn();
+        return;
+      }
+      if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+        const k = e.key.toLowerCase();
+        const km = {
+          p: "pen", h: "highlighter", l: "line", a: "arrow",
+          r: "rect", c: "ellipse", e: "eraser",
+        };
+        if (km[k]) {
+          setAnnTool(km[k]);
+          return;
+        }
+        if (k === "1" || k === "2" || k === "3") {
+          annWidth = +k - 1;
+          $$("#annToolbar .ann-width").forEach((x) =>
+            x.classList.toggle("active", +x.dataset.w === annWidth)
+          );
+          if (!annTool || annTool === "laser") setAnnTool("pen");
+          return;
+        }
+      }
+    }
 
     if (e.key === "f" || e.key === "F") {
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -936,19 +978,80 @@
   );
   $$(".reveal").forEach((el) => revealObserver.observe(el));
 
-  /* ---------- অ্যানোটেশন: হাইলাইটার ও লেজার (প্রেজেন্টেশনে স্লাইডে আঁকাআঁকি) ---------- */
-  const annColors = ["#ffe066", "#7cf29c", "#6cf0ff", "#ff8fab"];
-  let annTool = null; // null | "highlighter" | "laser"
+  /* ---------- অ্যানোটেশন v2: কলম, হাইলাইটার, শেপ, ইরেজার, লেজার ---------- */
+  const annColors = [
+    "#ffe066", "#7cf29c", "#6cf0ff", "#ff8fab",
+    "#ffffff", "#e8c766", "#ff6b6b", "#6aa9ff", "#b48cff",
+  ];
+  const ANN_DRAW_TOOLS = ["pen", "highlighter", "line", "arrow", "rect", "ellipse"];
+  const ANN_SHAPE_TOOLS = ["line", "arrow", "rect", "ellipse"];
+  const ANN_W_PEN = [2, 3.5, 6]; // কলম/শেপ পুরুত্ব (S/M/L)
+  const ANN_W_HIGH = [14, 22, 32]; // হাইলাইটার পুরুত্ব (S/M/L)
+  let annTool = null; // null | pen | highlighter | line | arrow | rect | ellipse | eraser | laser
   let annColor = annColors[0];
-  const annStrokes = {}; // "topicId|slide" -> [{color, pts:[[x,y] normalized]}]
+  let annWidth = 1; // 0 | 1 | 2
+  const annStrokes = {}; // key -> [{tool, color, w, pts:[[x,y] normalized]}]
+  const annUndo = {}; // key -> snapshot[]
+  const annRedo = {}; // key -> snapshot[]
   let annDrawing = false;
   let annCurPath = null;
+  let annEraseDirty = false;
   let allDetailsOpen = false;
 
   const annKey = () =>
     (currentTopic ? currentTopic.id : "none") + "|" + currentSlide;
 
+  const annSnap = () =>
+    (annStrokes[annKey()] || []).map((s) => ({
+      ...s,
+      pts: s.pts.map((p) => [p[0], p[1]]),
+    }));
+  function annPushUndo() {
+    const k = annKey();
+    (annUndo[k] = annUndo[k] || []).push(annSnap());
+    if (annUndo[k].length > 60) annUndo[k].shift();
+    annRedo[k] = [];
+  }
+  function annUndoFn() {
+    const k = annKey();
+    const stack = annUndo[k] || [];
+    if (!stack.length) return;
+    (annRedo[k] = annRedo[k] || []).push(annSnap());
+    annStrokes[k] = stack.pop();
+    redrawAnn();
+  }
+  function annRedoFn() {
+    const k = annKey();
+    const stack = annRedo[k] || [];
+    if (!stack.length) return;
+    (annUndo[k] = annUndo[k] || []).push(annSnap());
+    annStrokes[k] = stack.pop();
+    redrawAnn();
+  }
+  function annHistUI() {
+    const u = $("#annUndo"), r = $("#annRedo");
+    if (u) u.disabled = !(annUndo[annKey()] || []).length;
+    if (r) r.disabled = !(annRedo[annKey()] || []).length;
+  }
+  /* ইরেজার: কাছাকাছি পুরো স্ট্রোক মুছে — আগে খোঁজ, তারপর মুছে (undo-যোগ্য) */
+  function annEraseHit(e) {
+    const stage = $("#presentStage");
+    if (!stage) return [];
+    const r = stage.getBoundingClientRect();
+    if (!r.width || !r.height) return [];
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    const rad = 16;
+    return (annStrokes[annKey()] || []).filter((st) => {
+      for (const p of st.pts) {
+        const dx = p[0] * r.width - x, dy = p[1] * r.height - y;
+        if (dx * dx + dy * dy <= rad * rad) return true;
+      }
+      return false;
+    });
+  }
+
   function redrawAnn() {
+    annHistUI();
     const cv = $("#annCanvas");
     const stage = $("#presentStage");
     if (!cv || !stage) return;
@@ -970,19 +1073,86 @@
     ctx.clearRect(0, 0, w, h);
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.globalAlpha = 0.45;
-    ctx.lineWidth = 16;
+    const freePath = (pts) => {
+      if (pts.length === 1) {
+        const x = pts[0][0] * w, y = pts[0][1] * h;
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 0.01, y);
+        return;
+      }
+      ctx.moveTo(pts[0][0] * w, pts[0][1] * h);
+      for (let i = 1; i < pts.length - 1; i++) {
+        const x0 = pts[i][0] * w, y0 = pts[i][1] * h;
+        const x1 = ((pts[i][0] + pts[i + 1][0]) / 2) * w;
+        const y1 = ((pts[i][1] + pts[i + 1][1]) / 2) * h;
+        ctx.quadraticCurveTo(x0, y0, x1, y1);
+      }
+      const last = pts[pts.length - 1];
+      ctx.lineTo(last[0] * w, last[1] * h);
+    };
     (annStrokes[annKey()] || []).forEach((st) => {
+      const pts = st.pts;
+      if (!pts.length) return;
+      const wi = st.w == null ? 1 : st.w;
+      const pw = ANN_W_PEN[wi] || 3.5;
+      const a = pts[0], b = pts[pts.length - 1];
+      const ax = a[0] * w, ay = a[1] * h, bx = b[0] * w, by = b[1] * h;
       ctx.strokeStyle = st.color;
-      ctx.beginPath();
-      st.pts.forEach((p, i) => {
-        const x = p[0] * w,
-          y = p[1] * h;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      if (st.pts.length === 1) ctx.lineTo(st.pts[0][0] * w + 0.01, st.pts[0][1] * h);
-      ctx.stroke();
+      ctx.fillStyle = st.color;
+      if (st.tool === "highlighter") {
+        ctx.globalAlpha = 0.42;
+        ctx.lineWidth = ANN_W_HIGH[wi] || 22;
+        ctx.beginPath();
+        freePath(pts);
+        ctx.stroke();
+      } else if (st.tool === "pen") {
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = pw;
+        ctx.beginPath();
+        freePath(pts);
+        ctx.stroke();
+      } else if (st.tool === "line" || st.tool === "arrow") {
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = pw;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
+        ctx.stroke();
+        if (st.tool === "arrow") {
+          const ang = Math.atan2(by - ay, bx - ax);
+          const hl = 9 + pw * 2.2;
+          ctx.beginPath();
+          ctx.moveTo(bx, by);
+          ctx.lineTo(bx - hl * Math.cos(ang - 0.45), by - hl * Math.sin(ang - 0.45));
+          ctx.lineTo(bx - hl * Math.cos(ang + 0.45), by - hl * Math.sin(ang + 0.45));
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else if (st.tool === "rect") {
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = pw;
+        if (Math.abs(bx - ax) < 2 && Math.abs(by - ay) < 2) {
+          ctx.beginPath();
+          ctx.arc(ax, ay, pw, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.strokeRect(Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay));
+        }
+      } else if (st.tool === "ellipse") {
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = pw;
+        const cx = (ax + bx) / 2, cy = (ay + by) / 2;
+        const rx = Math.abs(bx - ax) / 2, ry = Math.abs(by - ay) / 2;
+        if (rx < 2 && ry < 2) {
+          ctx.beginPath();
+          ctx.arc(ax, ay, pw, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, Math.max(rx, 1), Math.max(ry, 1), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
     });
     ctx.globalAlpha = 1;
   }
@@ -998,7 +1168,15 @@
     const ov = $("#annOverlay");
     if (ov) {
       ov.classList.toggle("active", !!annTool);
-      ov.classList.toggle("drawing", annTool === "highlighter");
+      ov.classList.toggle("drawing", !!annTool && annTool !== "laser");
+      ov.dataset.cur =
+        annTool === "eraser"
+          ? "cell"
+          : annTool === "laser"
+          ? "none"
+          : annTool
+          ? "cross"
+          : "";
     }
     const laser = $("#laserDot");
     if (laser) laser.classList.remove("on");
@@ -1010,7 +1188,9 @@
     if (!annTool) {
       annDrawing = false;
       annCurPath = null;
+      annEraseDirty = false;
     }
+    annHistUI();
   }
 
   function initAnn() {
@@ -1030,11 +1210,21 @@
       try {
         ov.setPointerCapture(e.pointerId);
       } catch (_) {}
-      if (annTool === "highlighter") {
+      if (annTool === "laser") return;
+      if (annTool === "eraser") {
         annDrawing = true;
-        annCurPath = { color: annColor, pts: [posOf(e)] };
+        annEraseDirty = false;
+        return;
+      }
+      if (ANN_DRAW_TOOLS.includes(annTool)) {
+        annPushUndo();
+        annDrawing = true;
+        const p = posOf(e);
+        annCurPath = { tool: annTool, color: annColor, w: annWidth, pts: [p] };
+        if (ANN_SHAPE_TOOLS.includes(annTool)) annCurPath.pts.push([p[0], p[1]]);
         annStrokes[annKey()] = annStrokes[annKey()] || [];
         annStrokes[annKey()].push(annCurPath);
+        redrawAnn();
       }
     });
     ov.addEventListener("pointermove", (e) => {
@@ -1050,15 +1240,36 @@
         }
         return;
       }
-      if (annDrawing && annCurPath) {
+      if (!annDrawing) return;
+      if (annTool === "eraser") {
         e.preventDefault();
-        annCurPath.pts.push(posOf(e));
+        const hits = annEraseHit(e);
+        if (hits.length) {
+          if (!annEraseDirty) {
+            annPushUndo();
+            annEraseDirty = true;
+          }
+          annStrokes[annKey()] = (annStrokes[annKey()] || []).filter(
+            (s) => !hits.includes(s)
+          );
+          redrawAnn();
+        }
+        return;
+      }
+      if (annCurPath) {
+        e.preventDefault();
+        if (ANN_SHAPE_TOOLS.includes(annTool)) {
+          annCurPath.pts[1] = posOf(e);
+        } else {
+          annCurPath.pts.push(posOf(e));
+        }
         redrawAnn();
       }
     });
     const finish = () => {
       annDrawing = false;
       annCurPath = null;
+      annEraseDirty = false;
     };
     ov.addEventListener("pointerup", finish);
     ov.addEventListener("pointercancel", finish);
@@ -1099,10 +1310,25 @@
         $$("#annToolbar .ann-colors i").forEach((x) =>
           x.classList.toggle("active", x === el)
         );
-        if (annTool !== "highlighter") setAnnTool("highlighter");
+        /* কোনো আঁকার টুল না থাকলে (বা লেজার থাকলে) হাইলাইটার চালু —
+           কলম/শেপ চালু থাকলে সেটাই থাকবে */
+        if (!annTool || annTool === "laser") setAnnTool("highlighter");
       })
     );
+    $$("#annToolbar .ann-width").forEach((b) =>
+      b.addEventListener("click", () => {
+        annWidth = +b.dataset.w || 0;
+        $$("#annToolbar .ann-width").forEach((x) =>
+          x.classList.toggle("active", x === b)
+        );
+        if (!annTool || annTool === "laser") setAnnTool("pen");
+      })
+    );
+    $("#annUndo").addEventListener("click", annUndoFn);
+    $("#annRedo").addEventListener("click", annRedoFn);
     $("#annClear").addEventListener("click", () => {
+      if (!(annStrokes[annKey()] || []).length) return;
+      annPushUndo();
       delete annStrokes[annKey()];
       redrawAnn();
     });

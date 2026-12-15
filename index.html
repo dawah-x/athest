@@ -113,7 +113,7 @@
       <div class="howto-card reveal">
         <div class="howto-icon"><img src="images/gen/icon-003.svg" alt="" width="30" height="30" loading="lazy"></div>
         <h4>5. আঁকাআঁকি ও অতিরিক্ত ডিটেলস</h4>
-        <p>প্রেজেন্টেশনে ভাসমান 🖍 বাটন চাপলে হাইলাইটার, রঙ ও লেজার পাওয়া যায় — স্লাইডের উপরই আঁকে বোঝান। 📄 বাটনে চাপলে সব অতিরিক্ত ডিটেলস একসাথে খোলে।</p>
+        <p>প্রেজেন্টেশনে ভাসমান ✏️ বাটন চাপলে কলম, হাইলাইটার, লাইন, তীর, আয়ত-বৃত্ত, ইরেজার ও লেজার পাওয়া যায় — স্লাইডের উপরই আঁকে বোঝান; Ctrl+Z দিয়ে আঁকা ফিরিয়ে আনা যায়। 📄 বাটনে চাপলে সব অতিরিক্ত ডিটেলস একসাথে খোলে।</p>
       </div>
     </div>
     <p class="howto-note"><b>সম্পাদকীয় নীতি:</b> প্রতিটি উদ্ধৃতি ও দাবির পাশে উৎস দেওয়া আছে; মূল গ্রন্থের লেখা হুবহু না করে নিজের ভাষায় সংক্ষিপ্ত করা হয়েছে। যেসব বিষয়ে পণ্ডিত বা বিজ্ঞানীদের মধ্যে মতভেদ আছে সেগুলো সম্ভব হলে সংশ্লিষ্ট স্লাইডে উল্লেখ করা হয়েছে — সব দাবি একইভাবে নিশ্চিত নয়, গুরুত্বপূর্ণ দাবি উৎসে মিলিয়ে ব্যবহার করুন।</p>
@@ -205,20 +205,45 @@
     <div class="present-overview-grid" id="presentOverviewGrid"></div>
   </div>
   <div class="present-fabs">
-    <div class="ann-toolbar hidden" id="annToolbar">
-      <button class="ann-tool" data-tool="highlighter" title="হাইলাইটার দিয়ে আঁকুন">🖍</button>
-      <span class="ann-colors" title="রঙ বদলান">
+    <div class="ann-toolbar hidden" id="annToolbar" role="toolbar" aria-label="আঁকাআঁকির টুলস">
+      <div class="ann-group ann-tools">
+        <button class="ann-tool" data-tool="pen" title="কলম — সরু পরিষ্কার রেখা (P)">✎</button>
+        <button class="ann-tool" data-tool="highlighter" title="হাইলাইটার — মোটা অর্ধ-স্বচ্ছ রেখা (H)">🖍</button>
+        <button class="ann-tool" data-tool="line" title="সোজা লাইন (L)">─</button>
+        <button class="ann-tool" data-tool="arrow" title="তীর — কোনো জায়গা দেখান (A)">↗</button>
+        <button class="ann-tool" data-tool="rect" title="আয়তক্ষেত্র (R)">▭</button>
+        <button class="ann-tool" data-tool="ellipse" title="বৃত্ত / বড় বৃত্তাকার (C)">◯</button>
+        <button class="ann-tool" data-tool="eraser" title="ইরেজার — আঁকা মুছে ফেলুন (E)">⌫</button>
+        <button class="ann-tool" data-tool="laser" title="লেজার পয়েন্টার — শুধু দেখান, আঁকে না">🔴</button>
+      </div>
+      <span class="ann-sep" aria-hidden="true"></span>
+      <span class="ann-colors" title="রঙ বদলান (প্রথম চারটি হাইলাইটারের জন্য)">
         <i data-color="#ffe066" class="active" style="background:#ffe066"></i>
         <i data-color="#7cf29c" style="background:#7cf29c"></i>
         <i data-color="#6cf0ff" style="background:#6cf0ff"></i>
         <i data-color="#ff8fab" style="background:#ff8fab"></i>
+        <i data-color="#ffffff" style="background:#ffffff"></i>
+        <i data-color="#e8c766" style="background:#e8c766"></i>
+        <i data-color="#ff6b6b" style="background:#ff6b6b"></i>
+        <i data-color="#6aa9ff" style="background:#6aa9ff"></i>
+        <i data-color="#b48cff" style="background:#b48cff"></i>
       </span>
-      <button class="ann-tool" data-tool="laser" title="লেজার পয়েন্টার">🔴</button>
-      <button class="ann-clear" id="annClear" title="এই স্লাইডের আঁকা মুছুন">🗑</button>
-      <button class="ann-close" id="annClose" title="টুল বন্ধ করুন">✕</button>
+      <span class="ann-sep" aria-hidden="true"></span>
+      <div class="ann-group ann-widths" title="রেখার পুরুত্ব">
+        <button class="ann-width" data-w="0" title="পাতলা (১)"><i style="--d:5px"></i></button>
+        <button class="ann-width active" data-w="1" title="মাঝারি (২)"><i style="--d:9px"></i></button>
+        <button class="ann-width" data-w="2" title="মোটা (৩)"><i style="--d:14px"></i></button>
+      </div>
+      <span class="ann-sep" aria-hidden="true"></span>
+      <div class="ann-group ann-actions">
+        <button id="annUndo" title="শেষ আঁকা ফিরিয়ে আনুন (Ctrl+Z)">↶</button>
+        <button id="annRedo" title="আঁকা আবার করুন (Ctrl+Y)">↻</button>
+        <button class="ann-clear" id="annClear" title="এই স্লাইডের সব আঁকা মুছুন (undo করা যায়)">🗑</button>
+        <button class="ann-close" id="annClose" title="টুলবার বন্ধ করুন (Esc)">✕</button>
+      </div>
     </div>
     <div class="fab-row">
-      <button class="fab" id="annBtn" title="আঁকাআঁকির টুল — হাইলাইটার ও লেজার">✏️</button>
+      <button class="fab" id="annBtn" title="আঁকাআঁকির টুলস — কলম, হাইলাইটার, লাইন, তীর, শেপ, ইরেজার, লেজার">✏️</button>
       <button class="fab" id="detailsBtn" title="সব অতিরিক্ত ডিটেলস একসাথে খুলুন">📄</button>
     </div>
   </div>

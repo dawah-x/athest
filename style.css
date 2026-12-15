@@ -2131,3 +2131,64 @@ body { font-size: 16.5px; }
 @media print {
   .back-top, .skip-link, .book-skel { display: none !important; }
 }
+
+/* ============================================================
+   আঁকাআঁকি টুলবার v2 — গ্রুপ, সেপারেটর, পুরুত্ব-বাটন, undo/redo
+   ============================================================ */
+.ann-toolbar {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 8px;
+  column-gap: 7px;
+  max-width: min(660px, calc(100vw - 36px));
+  padding: 10px 13px;
+  border-radius: 18px;
+}
+.ann-group { display: inline-flex; align-items: center; gap: 6px; }
+.ann-sep {
+  width: 1px;
+  min-height: 26px;
+  align-self: center;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 1px;
+}
+.ann-toolbar button { transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease, color 0.15s ease; }
+.ann-toolbar .ann-width.active,
+.ann-toolbar button.active:not(.fab) {
+  background: rgba(232, 199, 102, 0.22);
+  border-color: var(--gold-2);
+  color: var(--gold-2);
+}
+.ann-colors { gap: 7px; padding: 0 3px; }
+.ann-colors i { width: 20px; height: 20px; }
+.ann-widths { gap: 5px; }
+.ann-width i {
+  display: block;
+  margin: auto;
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  background: var(--text);
+  opacity: 0.92;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.ann-width:hover i { transform: scale(1.2); }
+.ann-width.active i { background: var(--gold-2); }
+.ann-actions { gap: 6px; }
+.ann-toolbar button:disabled {
+  opacity: 0.3;
+  cursor: default;
+  transform: none !important;
+  border-color: transparent;
+}
+.ann-toolbar button:disabled:hover { color: var(--text); }
+/* কার্সর: আঁকা ক্রসহেয়ার, ইরেজার সেল, লেজার সাধারণ */
+.ann-overlay.active[data-cur="cross"] { cursor: crosshair; }
+.ann-overlay.active[data-cur="cell"] { cursor: cell; }
+.ann-overlay.active[data-cur="none"] { cursor: default; }
+@media (max-width: 640px) {
+  .ann-toolbar { max-width: calc(100vw - 28px); padding: 9px 10px; }
+  .ann-toolbar button { width: 36px; height: 36px; font-size: 16px; }
+  .ann-colors i { width: 18px; height: 18px; }
+  .ann-sep { min-height: 22px; }
+}
