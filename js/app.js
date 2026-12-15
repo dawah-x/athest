@@ -657,8 +657,8 @@
 
     updateNoteDisplay();
     applyDetailsState();
+    fitSlideCard(); /* আগে ফিট, তারপর রিড্র — কানভাস সবসময় চূড়ান্ত জ্যামিতিতে */
     redrawAnn();
-    fitSlideCard();
     renderPresentOverview();
   }
 
@@ -1162,20 +1162,51 @@
     });
   }
 
+  /* কার্যকর zoom (স্লাইড-অটো-ফিট) — ভিজ্যুয়াল জ্যামিতিকে কার্ডের লোকাল
+     এককে রূপান্তরে ব্যবহৃত; zoom না থাকলে ১ (আগের আচরণ অপরিবর্তিত) */
+  function annZoom() {
+    try {
+      const v = parseFloat(getComputedStyle($("#slideCard")).zoom);
+      if (isFinite(v) && v > 0 && v !== 1) return v;
+    } catch (_) {}
+    const ov = $("#annOverlay");
+    if (ov) {
+      const r = ov.getBoundingClientRect();
+      const lw = ov.clientWidth;
+      if (r.width > 0 && lw > 0 && Math.abs(r.width / lw - 1) > 0.01)
+        return r.width / lw;
+    }
+    return 1;
+  }
+
   function redrawAnn() {
     annHistUI();
     const cv = $("#annCanvas");
     const card = $("#slideCard");
     const ov = $("#annOverlay");
     if (!cv || !card || !ov) return;
+    const z = annZoom();
     /* কানভাস স্লাইড-কার্ডের সম্পূর্ণ স্ক্রল-উচ্চতা জুড়ে বসান — কার্ড স্ক্রল
-       হলেও নিচের অংশে আঁকা যায়, আঁকা স্ক্রলের সাথে উপরে যায় */
-    ov.style.height = Math.max(card.clientHeight, card.scrollHeight) + "px";
+       হলেও নিচের অংশে আঁকা যায়, আঁকা স্ক্রলের সাথে উপরে যায়। অটো-ফিট zoom
+       চালু থাকলে উচ্চতা-একক মিলিয়ে নেওয়া হয় — নাহলে ওভারলে কার্ডের চেয়ে
+       ছোট/বড় হয়ে নিচের অংশে আঁকা বন্ধ বা অফসেট হতো */
+    const cardRect = card.getBoundingClientRect();
+    const ratioC = card.clientWidth > 0 ? cardRect.width / card.clientWidth : 0;
+    const base = Math.max(card.clientHeight, card.scrollHeight);
+    /* clientHeight ভিজ্যুয়াল এককে দিলে /z, লোকাল এককে দিলে অপরিবর্তিত;
+       z=১ হলে দুই শর্তেই আগের মান অক্ষত */
+    const localH =
+      ratioC > 0 && Math.abs(ratioC - 1) < Math.abs(ratioC - z)
+        ? base / z
+        : base;
+    ov.style.height = localH + "px";
     const r = ov.getBoundingClientRect();
     if (!r.width || !r.height) return; /* লুকানো/শূন্য অবস্থা (jsdom) — ক্যানভাস না ছোঁয় */
     const dpr = window.devicePixelRatio || 1;
-    const w = Math.max(1, Math.round(r.width));
-    const h = Math.max(1, Math.round(r.height));
+    /* ভিজ্যুয়াল rect ÷ zoom = লোকাল px — কানভাস নিজেও জুম-ক্ষেত্রে ভেতরে,
+       তাই লোকাল এককে বসালেই স্ট্রোক পয়েন্টারের সঙ্গে মিলে থাকে */
+    const w = Math.max(1, Math.round(r.width / z));
+    const h = Math.max(1, Math.round(r.height / z));
     cv.width = Math.round(w * dpr);
     cv.height = Math.round(h * dpr);
     cv.style.width = w + "px";
@@ -1368,8 +1399,9 @@
         const dot = $("#laserDot");
         if (dot) {
           const r = ov.getBoundingClientRect();
-          dot.style.left = e.clientX - r.left + "px";
-          dot.style.top = e.clientY - r.top + "px";
+          const z = annZoom(); /* ভিজ্যুয়াল px → লোকাল px (ওভারলে জুম-ক্ষেত্রে ভেতরে) */
+          dot.style.left = (e.clientX - r.left) / z + "px";
+          dot.style.top = (e.clientY - r.top) / z + "px";
           dot.classList.add("on");
         }
         return;
@@ -1478,12 +1510,12 @@
         ? "সব অতিরিক্ত ডিটেলস লুকান"
         : "সব অতিরিক্ত ডিটেলস একসাথে খুলুন";
       applyDetailsState();
+      fitSlideCard(); /* প্রথমে ফিট — zoom বদলালে আঁকা স্ট্রোক মিলিয়ে থাকে */
       redrawAnn(); /* ডিটেলস খোলা/বন্ধ হলে কার্ডের উচ্চতা বদলায় */
-      fitSlideCard();
     });
     const syncCard = () => {
-      redrawAnn();
       fitSlideCard();
+      redrawAnn();
     };
     window.addEventListener("resize", syncCard);
     /* স্লাইডের ভেতরের যেকোনো <details> খোলা/বন্ধে কার্ডের উচ্চতা বদলায় */
