@@ -1529,8 +1529,14 @@
           const h = Math.max(1, r.height);
           const rx = ((0.5 - py / h) * 8).toFixed(2);
           const ry = ((px / w - 0.5) * 10).toFixed(2);
+          /* স্থানীয় perspective — কার্ডের নিজ-কেন্দ্র থেকে প্রক্ষেপণ,
+             গ্রিড-কেন্দ্র থেকে নয় (প্রান্তের কার্ড বিকৃত হত না) */
           cur.style.transform =
-            "translateY(-5px) rotateX(" + rx + "deg) rotateY(" + ry + "deg)";
+            "perspective(950px) translateY(-5px) rotateX(" +
+            rx +
+            "deg) rotateY(" +
+            ry +
+            "deg)";
         };
         document.addEventListener(
           "pointermove",
@@ -1560,6 +1566,14 @@
               scheduled = true;
               requestAnimationFrame(applyTilt);
             }
+          },
+          { passive: true }
+        );
+        /* উইন্ডো ছাড়লে (relatedTarget শূন্য) অবশ্যই রিসেট — টিল্ট আটকে থাকে না */
+        document.addEventListener(
+          "pointerout",
+          (e) => {
+            if (!e.relatedTarget) resetTilt();
           },
           { passive: true }
         );
