@@ -640,6 +640,9 @@
       (slide.type === "conclusion" ? " conclusion-card" : "") +
       (dir === "prev" ? " anim-prev" : " anim-next");
     card.innerHTML = slideInnerHTML(slide, currentTopic, currentSlide);
+    /* অ্যানোটেশন ওভারলে কার্ডের ভিতরে ফিরিয়ে বসান — স্ক্রল হলে আঁকাও সাথে যায় */
+    if (annOvNode) card.appendChild(annOvNode);
+    card.scrollTop = 0;
     // স্লাইড অ্যানিমেশন আবার চালু করুন
     card.style.animation = "none";
     void card.offsetWidth;
@@ -1100,6 +1103,9 @@
   let annCurPath = null;
   let annEraseDirty = false;
   let allDetailsOpen = false;
+  /* ওভারলে নোডের স্থায়ী রেফারেন্স — প্রতিটি স্লাইড-রেন্ডার innerHTML মুছে
+     দিলেও এটিকে কার্ডের ভিতরে ফিরিয়ে বসাতে হবে */
+  let annOvNode = null;
 
   const annKey = () =>
     (currentTopic ? currentTopic.id : "none") + "|" + currentSlide;
@@ -1138,9 +1144,9 @@
   }
   /* ইরেজার: কাছাকাছি পুরো স্ট্রোক মুছে — আগে খোঁজ, তারপর মুছে (undo-যোগ্য) */
   function annEraseHit(e) {
-    const stage = $("#presentStage");
-    if (!stage) return [];
-    const r = stage.getBoundingClientRect();
+    const ov = $("#annOverlay");
+    if (!ov) return [];
+    const r = ov.getBoundingClientRect();
     if (!r.width || !r.height) return [];
     const x = e.clientX - r.left, y = e.clientY - r.top;
     const rad = 16;
@@ -1156,9 +1162,13 @@
   function redrawAnn() {
     annHistUI();
     const cv = $("#annCanvas");
-    const stage = $("#presentStage");
-    if (!cv || !stage) return;
-    const r = stage.getBoundingClientRect();
+    const card = $("#slideCard");
+    const ov = $("#annOverlay");
+    if (!cv || !card || !ov) return;
+    /* কানভাস স্লাইড-কার্ডের সম্পূর্ণ স্ক্রল-উচ্চতা জুড়ে বসান — কার্ড স্ক্রল
+       হলেও নিচের অংশে আঁকা যায়, আঁকা স্ক্রলের সাথে উপরে যায় */
+    ov.style.height = Math.max(card.clientHeight, card.scrollHeight) + "px";
+    const r = ov.getBoundingClientRect();
     if (!r.width || !r.height) return; /* লুকানো/শূন্য অবস্থা (jsdom) — ক্যানভাস না ছোঁয় */
     const dpr = window.devicePixelRatio || 1;
     const w = Math.max(1, Math.round(r.width));
@@ -1299,6 +1309,7 @@
   function initAnn() {
     const ov = $("#annOverlay");
     if (!ov) return;
+    annOvNode = ov;
     const posOf = (e) => {
       const r = ov.getBoundingClientRect();
       return [
@@ -1447,8 +1458,11 @@
         ? "সব অতিরিক্ত ডিটেলস লুকান"
         : "সব অতিরিক্ত ডিটেলস একসাথে খুলুন";
       applyDetailsState();
+      redrawAnn(); /* ডিটেলস খোলা/বন্ধ হলে কার্ডের উচ্চতা বদলায় */
     });
     window.addEventListener("resize", redrawAnn);
+    /* স্লাইডের ভেতরের যেকোনো <details> খোলা/বন্ধে কার্ডের উচ্চতা বদলায় */
+    $("#slideCard").addEventListener("toggle", redrawAnn, true);
   }
 
   /* ---------- Init ---------- */

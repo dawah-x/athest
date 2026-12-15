@@ -1783,14 +1783,23 @@ body { font-size: 16.5px; }
 /* ============================================================
    অ্যানোটেশন ওভারলে: হাইলাইটার + লেজার পয়েন্টার
    ============================================================ */
+/* ওভারলে এখন স্লাইড-কার্ডের ভিতরে — কার্ড স্ক্রল হলে আঁকাআঁকিও সাথে যায়;
+   টুল চালু থাকলে wheel/টাচ স্ক্রল কার্ডে পৌঁছায় (কার্ডই স্ক্রল-কন্টেইনার) */
 .ann-overlay {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   z-index: 6;
   pointer-events: none;
   border-radius: 14px;
 }
-.ann-overlay.active { pointer-events: auto; cursor: crosshair; }
+.ann-overlay.active {
+  pointer-events: auto;
+  cursor: crosshair;
+  touch-action: none; /* আঁকার সময় টাচ-ড্র্যাগ স্ক্রল না করে রেখা আঁকুক */
+}
 #annCanvas { position: absolute; inset: 0; display: block; }
 .laser-dot {
   position: absolute;
