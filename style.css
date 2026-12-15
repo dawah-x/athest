@@ -2204,14 +2204,14 @@ body { font-size: 16.5px; }
   margin-bottom: 12px;
 }
 .slide-kicker { font-size: 12px; margin-bottom: 7px; letter-spacing: 0.07em; }
-.slide-points { gap: 11px; }
+.slide-points { gap: 10px; }
 .slide-points li {
   font-size: clamp(14px, 1.6vw, 16px);
   line-height: 1.65;
 }
 .pt-exp {
-  font-size: 0.79em;
-  line-height: 1.7;
+  font-size: 0.765em;
+  line-height: 1.64;
   margin-top: 4px;
   padding-left: 11px;
 }
