@@ -2495,3 +2495,137 @@ p { text-wrap: pretty; orphans: 3; widows: 3; }
 @media (hover: none) {
   .book-card, .topic-card, .howto-card { will-change: auto; }
 }
+
+/* ============================================================
+   v6 — গভীর-প্রফেশনাল স্তর: ফন্ট-সংশোধন, সূক্ষ্ম 3D, গোছানো ছন্দ
+   ============================================================ */
+
+/* ---------- টাইপোগ্রাফি: পাঠ-সুবিধা ও ফন্ট-সংশোধন ---------- */
+html { text-rendering: optimizeLegibility; font-kerning: normal; }
+/* আয়াত-আরবি: এখন লোড করা Noto Naskh আগে — সুন্দর যোগ-মিলন ও হরফ */
+.arabic-text {
+  font-family: "Noto Naskh Arabic", "Scheherazade New", "Amiri",
+    "Traditional Arabic", serif;
+}
+/* ডাবল-তীর বাতিল — ডানের ঘূর্ণিত চিহ্নই একমাত্র সূচক
+   ([open] নিয়মের সমান-শক্তি প্রয়োজন — নয়তো খোলা অবস্থায় ফিরে আসে) */
+.slide-details > summary::before,
+.slide-details[open] > summary::before { content: none; }
+.slide-details > summary {
+  border-radius: 9px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.slide-details > summary:hover {
+  background: rgba(232, 199, 102, 0.07);
+  color: #f3dfa4;
+}
+.page-desc { line-height: 1.78; }
+.present-hint { opacity: 0.88; }
+
+/* ব্রেডক্রাম্ব: স্পর্শে সোনালি রেখা টানা */
+.crumb a {
+  background-image: linear-gradient(var(--gold-2), var(--gold-2));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: background-size 0.32s ease, color 0.2s ease;
+}
+.crumb a:hover { background-size: 100% 1px; color: var(--gold-2); }
+
+/* ---------- গোছানো ছন্দ: ব্যাস-রেডিয়াস ও হোভার-সামঞ্জস্য ---------- */
+.topic-card { border-radius: var(--radius); }
+.topic-card:hover h3 { color: var(--gold-2); transition: color 0.2s; }
+.search-box { transition: border-color 0.2s, box-shadow 0.2s, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+.search-box:focus-within { transform: translateY(-1px); }
+
+/* ---------- স্লাইড-পয়েন্ট: মাইক্রো-স্ট্যাগার এন্ট্রান্স ---------- */
+@keyframes pointIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+#slideCard .slide-points li {
+  animation: pointIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+#slideCard .slide-points li:nth-child(1) { animation-delay: 0.1s; }
+#slideCard .slide-points li:nth-child(2) { animation-delay: 0.18s; }
+#slideCard .slide-points li:nth-child(n+3) { animation-delay: 0.26s; }
+
+/* ---------- নেভ-তীর: দিক-নির্ভর 3D স্পর্শ ---------- */
+.nav-arrow {
+  transition: transform 0.22s cubic-bezier(0.22, 1.4, 0.4, 1),
+    background 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.25s;
+}
+.nav-arrow.prev:hover:not(:disabled) {
+  transform: translateX(-3px) scale(1.12);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.8);
+}
+.nav-arrow.next:hover:not(:disabled) {
+  transform: translateX(3px) scale(1.12);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.8);
+}
+.nav-arrow:active:not(:disabled) { transform: scale(0.9); }
+
+/* ---------- বক্তা-নোট: উপর থেকে 3D প্রবেশ ---------- */
+@keyframes noteIn {
+  from { opacity: 0; transform: translateY(-12px) rotateX(-14deg); }
+  to { opacity: 1; transform: none; }
+}
+.present-note:not(.hidden) {
+  animation: noteIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: top center;
+}
+
+/* ---------- মডাল: গভীর 3D পপ (modalIn উন্নত) ---------- */
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(30px) rotateX(13deg) scale(0.965); transform-origin: 50% 0%; }
+  to { opacity: 1; transform: none; }
+}
+.modal-backdrop { animation: backdropIn 0.3s ease; }
+@keyframes backdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---------- অ্যানোটেশন-টুলবার: বাটন স্ট্যাগার পপ ---------- */
+@keyframes toolPop {
+  from { opacity: 0; transform: translateY(-9px) scale(0.55); }
+  to { opacity: 1; transform: none; }
+}
+.ann-toolbar:not(.hidden) .ann-tool {
+  animation: toolPop 0.34s cubic-bezier(0.22, 1.4, 0.4, 1) backwards;
+}
+.ann-toolbar:not(.hidden) .ann-tool:nth-child(1) { animation-delay: 0.04s; }
+.ann-toolbar:not(.hidden) .ann-tool:nth-child(2) { animation-delay: 0.08s; }
+.ann-toolbar:not(.hidden) .ann-tool:nth-child(3) { animation-delay: 0.12s; }
+.ann-toolbar:not(.hidden) .ann-tool:nth-child(4) { animation-delay: 0.16s; }
+.ann-toolbar:not(.hidden) .ann-tool:nth-child(5) { animation-delay: 0.2s; }
+.ann-toolbar:not(.hidden) .ann-tool:nth-child(6) { animation-delay: 0.24s; }
+.ann-toolbar:not(.hidden) .ann-tool:nth-child(7) { animation-delay: 0.28s; }
+.ann-toolbar:not(.hidden) .ann-tool:nth-child(8) { animation-delay: 0.32s; }
+
+/* ---------- ফিরে-উপরে বাটন: পপ-ইন ---------- */
+.back-top.show { animation: pop3d 0.45s cubic-bezier(0.22, 1.35, 0.36, 1); }
+
+/* ---------- রিভিল: উপর থেকে ঝুঁকে আসা 3D ফোল্ড ---------- */
+.reveal { transform: translateY(30px) rotateX(9deg); transform-origin: 50% 0%; }
+.reveal.visible { transform: none; }
+
+/* ---------- খালি-অবস্থার চিহ্ন: ভাসমান ---------- */
+.empty-mark { animation: ornFloat 4.5s ease-in-out infinite; }
+
+/* ---------- হিরো-গ্লো: কার্সর অনুসরণ (JS --gx/--gy) ---------- */
+.hero-glow {
+  transform: translateX(calc(-50% + var(--gx, 0px))) translateY(var(--gy, 0px));
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- মুদ্রণ-সুরক্ষা ---------- */
+@media print {
+  #slideCard .slide-points li, .present-note, .modal-panel,
+  .ann-toolbar .ann-tool, .back-top.show, .reveal {
+    animation: none !important;
+    transform: none !important;
+  }
+  /* স্ক্রল-রিভিল না দেখা অংশও প্রিন্টে দৃশ্যমান হোক */
+  .reveal { opacity: 1 !important; }
+}

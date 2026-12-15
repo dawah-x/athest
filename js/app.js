@@ -1537,6 +1537,31 @@
         window.addEventListener("blur", resetTilt);
       }
 
+      /* হিরোর গ্লো কার্সর অনুসরণ করে — সূক্ষ্ম গভীরতার অনুভূতি */
+      if (canHover && !reduced) {
+        const hero = document.querySelector(".hero");
+        const glow = document.querySelector(".hero-glow");
+        if (hero && glow) {
+          hero.addEventListener(
+            "pointermove",
+            (e) => {
+              const r = hero.getBoundingClientRect();
+              const dx =
+                (e.clientX - r.left) / Math.max(1, r.width) - 0.5;
+              const dy =
+                (e.clientY - r.top) / Math.max(1, r.height) - 0.5;
+              glow.style.setProperty("--gx", (dx * 80).toFixed(1) + "px");
+              glow.style.setProperty("--gy", (dy * 44).toFixed(1) + "px");
+            },
+            { passive: true }
+          );
+          hero.addEventListener("pointerleave", () => {
+            glow.style.removeProperty("--gx");
+            glow.style.removeProperty("--gy");
+          });
+        }
+      }
+
       /* হিরোর স্তর-প্যারালাক্স: স্ক্রলে ছবি-তলগুলো পার্থক্যে সরে */
       if (!reduced) {
         const photo = document.querySelector(".hero-photo");
