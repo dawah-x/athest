@@ -461,7 +461,7 @@
     let out = `<p class="slide-kicker type-${slide.type}">${kicker} · স্লাইড ${bn(idx + 1)}/${bn(topic.slides.length)}</p>
       <h3>${slide.heading}</h3>
       ${body}
-      <img class="slide-orn" src="images/gen/ornament-${pad3(strHash((topic ? topic.id : "") + "|" + idx) % 400)}.svg" alt="" aria-hidden="true">`;
+      <img class="slide-orn" src="images/gen/ornament-${pad3(strHash((topic ? topic.id : "") + "|" + idx) % 1800)}.svg" alt="" aria-hidden="true">`;
 
     /* প্রতিটি পয়েন্টের নিচে তার বিস্তারিত ব্যাখ্যা — রেফারেন্স-তালিকা ব্যতীত */
     if (slide.type !== "refs" && !(slide.heading || "").startsWith("রেফারেন্স")) {
@@ -560,7 +560,7 @@
     $("#bookEyebrow").textContent = `${currentBook.num} · ${currentBook.subtitle}`;
     const bookHead = $("#view-book .page-head");
     if (bookHead)
-      bookHead.style.backgroundImage = `url(images/gen/divider-${pad3(strHash(currentBook.id) % 200)}.svg)`;
+      bookHead.style.backgroundImage = `url(images/gen/divider-${pad3(strHash(currentBook.id) % 700)}.svg)`;
     $("#bookCrumb").textContent = currentBook.title;
     $("#bookTitle").textContent = currentBook.title;
     $("#bookDesc").textContent = currentBook.description;
@@ -569,7 +569,7 @@
       .map(
         (t, ti) => `
         <button class="topic-card" data-topic="${ti}">
-          <img class="topic-cover" src="images/gen/cover-${pad3(strHash(t.id) % 200)}.svg" alt="" loading="lazy">
+          <img class="topic-cover" src="images/gen/cover-${pad3(strHash(t.id) % 700)}.svg" alt="" loading="lazy">
           <span class="topic-index">টপিক ${bn(ti + 1)}</span>
           <h3>${t.title}</h3>
           <p class="topic-source">${t.source}</p>
@@ -824,7 +824,7 @@
         .map(
           ({ b, bi, t, ti }) => `
         <button class="topic-card" data-book="${bi}" data-topic="${ti}">
-          <img class="topic-cover" src="images/gen/cover-${pad3(strHash(t.id) % 200)}.svg" alt="" loading="lazy">
+          <img class="topic-cover" src="images/gen/cover-${pad3(strHash(t.id) % 700)}.svg" alt="" loading="lazy">
           <span class="topic-index">${b.num} · ${b.title}</span>
           <h3>${t.title}</h3>
           <p class="topic-source">${t.source}</p>
@@ -953,7 +953,13 @@
   });
 
   /* Keyboard navigation */
+  let wbOnKey = null; /* হোয়াইট বোর্ড খোলা থাকলে কী-বোর্ড বোর্ডের হাতে */
   document.addEventListener("keydown", (e) => {
+    const wbEl = $("#whiteboard");
+    if (wbEl && !wbEl.classList.contains("hidden") && typeof wbOnKey === "function") {
+      wbOnKey(e);
+      return;
+    }
     const presentOpen = !$("#present").classList.contains("hidden");
     const overviewOpen = !$("#overviewModal").classList.contains("hidden");
     const overviewGridOpen = !$("#presentOverview").classList.contains("hidden");
@@ -1071,6 +1077,11 @@
     const pct = max > 0 ? (window.scrollY / max) * 100 : 0;
     const bar = $("#scrollProgress");
     if (bar) bar.style.width = pct + "%";
+    /* গ্রন্থ-শিরোনামের ব্যানারে সূক্ষ্ম প্যারালাক্স (৩ডি গভীরতার অনুভূতি) */
+    const bh = document.querySelector("#view-book .page-head");
+    if (bh)
+      bh.style.backgroundPosition =
+        "calc(50% + " + Math.round(window.scrollY * 0.16) + "px) center";
   }, { passive: true });
 
   // স্ক্রল রিভিল অ্যানিমেশন
@@ -1706,8 +1717,418 @@
     }
   }
 
+  /* ---------- হোয়াইট বোর্ড: লিখে বোঝানোর স্বতন্ত্র স্তর ---------- */
+  const WB_COLORS = [
+    "#1a1a22", "#d64545", "#2563eb", "#16a34a", "#b8860b",
+    "#7c3aed", "#ea580c", "#db2777", "#0d9488", "#f5f5f5",
+  ];
+  const WB_W = [3, 6.5, 12];
+  const WB_BGS = ["grid-paper", "plain-paper", "grid-dark"];
+  const WB_SHAPE = ["line", "arrow", "rect", "ellipse"];
+  function initWhiteboard() {
+    const board = $("#whiteboard");
+    if (!board) return;
+    const stage = $("#wbStage"), cv = $("#wbCanvas"), textIn = $("#wbTextIn");
+    const undoBtn = $("#wbUndo"), redoBtn = $("#wbRedo"), clearBtn = $("#wbClear");
+    let tool = "pen", color = WB_COLORS[1], wi = 1, bgIdx = 0;
+    let strokes = [], uStack = [], rStack = [];
+    let drawing = false, cur = null, eraseDirty = false;
+    let textAt = null, prevBodyOverflow = "";
+
+    const clone = (s) => ({ ...s, pts: s.pts ? s.pts.map((p) => [p[0], p[1]]) : s.pts });
+    const histUI = () => {
+      if (undoBtn) undoBtn.disabled = !uStack.length;
+      if (redoBtn) redoBtn.disabled = !rStack.length;
+      if (clearBtn) clearBtn.disabled = !strokes.length;
+    };
+    const pushUndo = () => {
+      uStack.push(strokes.map(clone));
+      rStack = [];
+      if (uStack.length > 80) uStack.shift();
+    };
+    const undo = () => {
+      if (!uStack.length) return;
+      rStack.push(strokes.map(clone));
+      strokes = uStack.pop();
+      redraw();
+    };
+    const redo = () => {
+      if (!rStack.length) return;
+      uStack.push(strokes.map(clone));
+      strokes = rStack.pop();
+      redraw();
+    };
+
+    /* রঙ-সুইচার */
+    const pickColor = (c) => {
+      color = c;
+      $$("#whiteboard .wb-color").forEach((x) =>
+        x.classList.toggle("active", x.style.background && rgbEq(x.style.background, c))
+      );
+      if (textIn && !textIn.classList.contains("hidden")) textIn.style.borderColor = c;
+    };
+    const rgbEq = (styleBg, hex) => {
+      /* style.background ব্রাউজার rgb() দিতে পারে — hex-এ তুলনা */
+      const m = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(styleBg);
+      if (!m) return styleBg.toLowerCase() === hex.toLowerCase();
+      const h = hex.replace("#", "");
+      const to = (x) => parseInt(x, 16);
+      return (
+        to(m[1]) === parseInt(h.slice(0, 2), 16) &&
+        to(m[2]) === parseInt(h.slice(2, 4), 16) &&
+        to(m[3]) === parseInt(h.slice(4, 6), 16)
+      );
+    };
+    const cw = $("#whiteboard .wb-colors");
+    if (cw) {
+      WB_COLORS.forEach((c) => {
+        const b = document.createElement("button");
+        b.className = "wb-color" + (c === color ? " active" : "");
+        b.style.background = c;
+        b.setAttribute("aria-label", "রঙ");
+        b.addEventListener("click", () => pickColor(c));
+        cw.appendChild(b);
+      });
+    }
+
+    const setTool = (t) => {
+      tool = t;
+      $$("#whiteboard .wb-tool").forEach((b) =>
+        b.classList.toggle("active", b.dataset.wtool === t)
+      );
+      if (cv) cv.style.cursor = t === "eraser" ? "cell" : t === "text" ? "text" : "crosshair";
+      if (t !== "text") hideText();
+    };
+    $$("#whiteboard .wb-tool").forEach((b) =>
+      b.addEventListener("click", () => setTool(b.dataset.wtool))
+    );
+    $$("#whiteboard .wb-width").forEach((b) =>
+      b.addEventListener("click", () => {
+        wi = +b.dataset.ww;
+        $$("#whiteboard .wb-width").forEach((x) => x.classList.toggle("active", x === b));
+      })
+    );
+
+    const posOf = (e) => {
+      const r = cv.getBoundingClientRect();
+      return [
+        (e.clientX - r.left) / Math.max(1, r.width),
+        (e.clientY - r.top) / Math.max(1, r.height),
+      ];
+    };
+
+    const redraw = () => {
+      histUI();
+      if (!stage || !cv) return;
+      const r = stage.getBoundingClientRect();
+      const w = Math.round(r.width), h = Math.round(r.height);
+      if (!w || !h) return; /* লুকানো/শূন্য অবস্থা (jsdom) */
+      const dpr = window.devicePixelRatio || 1;
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+      cv.style.width = w + "px";
+      cv.style.height = h + "px";
+      let ctx = null;
+      try {
+        ctx = cv.getContext && cv.getContext("2d");
+      } catch (_) {}
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      const free = (pts) => {
+        if (pts.length === 1) {
+          ctx.moveTo(pts[0][0] * w, pts[0][1] * h);
+          ctx.lineTo(pts[0][0] * w + 0.01, pts[0][1] * h);
+          return;
+        }
+        ctx.moveTo(pts[0][0] * w, pts[0][1] * h);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const x0 = pts[i][0] * w, y0 = pts[i][1] * h;
+          const x1 = ((pts[i][0] + pts[i + 1][0]) / 2) * w;
+          const y1 = ((pts[i][1] + pts[i + 1][1]) / 2) * h;
+          ctx.quadraticCurveTo(x0, y0, x1, y1);
+        }
+        const last = pts[pts.length - 1];
+        ctx.lineTo(last[0] * w, last[1] * h);
+      };
+      strokes.forEach((s) => {
+        const pts = s.pts || [];
+        if (!pts.length) return;
+        if (s.tool === "text") {
+          ctx.globalAlpha = 1;
+          ctx.globalCompositeOperation = "source-over";
+          ctx.fillStyle = s.color;
+          ctx.font = `700 ${Math.max(14, Math.round((s.size || 0.05) * h))}px system-ui, "Segoe UI", sans-serif`;
+          ctx.textBaseline = "top";
+          ctx.fillText(s.text || "", pts[0][0] * w, pts[0][1] * h);
+          return;
+        }
+        const pw = WB_W[s.w == null ? 1 : s.w] || 6.5;
+        const a = pts[0], b2 = pts[pts.length - 1];
+        const ax = a[0] * w, ay = a[1] * h, bx = b2[0] * w, by = b2[1] * h;
+        ctx.globalCompositeOperation = "source-over";
+        ctx.strokeStyle = s.color;
+        ctx.fillStyle = s.color;
+        if (s.tool === "eraser") {
+          ctx.globalAlpha = 1;
+          ctx.globalCompositeOperation = "destination-out";
+          ctx.lineWidth = 30;
+          ctx.beginPath();
+          free(pts);
+          ctx.stroke();
+          ctx.globalCompositeOperation = "source-over";
+        } else if (s.tool === "marker") {
+          ctx.globalAlpha = 0.4;
+          ctx.lineWidth = pw * 2.3;
+          ctx.beginPath();
+          free(pts);
+          ctx.stroke();
+        } else if (s.tool === "pen") {
+          ctx.globalAlpha = 1;
+          ctx.lineWidth = pw;
+          ctx.beginPath();
+          free(pts);
+          ctx.stroke();
+        } else if (s.tool === "line" || s.tool === "arrow") {
+          ctx.globalAlpha = 1;
+          ctx.lineWidth = pw;
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.stroke();
+          if (s.tool === "arrow") {
+            const ang = Math.atan2(by - ay, bx - ax);
+            const hl = 10 + pw * 2.2;
+            ctx.beginPath();
+            ctx.moveTo(bx, by);
+            ctx.lineTo(bx - hl * Math.cos(ang - 0.45), by - hl * Math.sin(ang - 0.45));
+            ctx.lineTo(bx - hl * Math.cos(ang + 0.45), by - hl * Math.sin(ang + 0.45));
+            ctx.closePath();
+            ctx.fill();
+          }
+        } else if (s.tool === "rect") {
+          ctx.globalAlpha = 1;
+          ctx.lineWidth = pw;
+          ctx.strokeRect(Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay));
+        } else if (s.tool === "ellipse") {
+          ctx.globalAlpha = 1;
+          ctx.lineWidth = pw;
+          ctx.beginPath();
+          ctx.ellipse((ax + bx) / 2, (ay + by) / 2, Math.abs(bx - ax) / 2, Math.abs(by - ay) / 2, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      });
+    };
+
+    /* টেক্সট-টুল */
+    const hideText = () => {
+      if (!textIn) return;
+      textIn.classList.add("hidden");
+      textIn.value = "";
+      textAt = null;
+    };
+    const showText = (e) => {
+      if (!textIn || !stage) return;
+      const r = stage.getBoundingClientRect();
+      const fx = (e.clientX - r.left) / Math.max(1, r.width);
+      const fy = (e.clientY - r.top) / Math.max(1, r.height);
+      textAt = [fx, fy];
+      textIn.classList.remove("hidden");
+      textIn.style.left = Math.round(fx * Math.max(0, r.width)) + "px";
+      textIn.style.top = Math.round(fy * Math.max(0, r.height)) + "px";
+      textIn.style.borderColor = color;
+      textIn.value = "";
+      setTimeout(() => {
+        try { textIn.focus(); } catch (_) {}
+      }, 0);
+    };
+    const commitText = () => {
+      const v = textIn ? textIn.value.trim() : "";
+      if (v && textAt) {
+        pushUndo();
+        strokes.push({ tool: "text", color, w: wi, pts: [[textAt[0], textAt[1]]], text: v, size: 0.05 });
+        redraw();
+      }
+      hideText();
+    };
+    if (textIn) {
+      textIn.addEventListener("keydown", (e) => {
+        e.stopPropagation();
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commitText();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          hideText();
+        }
+      });
+      textIn.addEventListener("blur", () => {
+        if (textAt) commitText();
+      });
+    }
+
+    /* ইরেজার: কাছাকাছি পুরো স্ট্রোক মুছে */
+    const eraseAt = (e) => {
+      const r = cv.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const x = e.clientX - r.left, y = e.clientY - r.top, rad = 18;
+      const hit = strokes.filter((s) =>
+        (s.pts || []).some((p) => {
+          const dx = p[0] * r.width - x, dy = p[1] * r.height - y;
+          return dx * dx + dy * dy <= rad * rad;
+        })
+      );
+      if (!hit.length) return;
+      if (!eraseDirty) {
+        pushUndo();
+        eraseDirty = true;
+      }
+      strokes = strokes.filter((s) => !hit.includes(s));
+      redraw();
+    };
+
+    if (cv) {
+      cv.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+        if (tool === "text") {
+          showText(e);
+          return;
+        }
+        pushUndo();
+        const p = posOf(e);
+        if (tool === "eraser") {
+          drawing = true;
+          eraseDirty = false;
+          eraseAt(e);
+          return;
+        }
+        drawing = true;
+        cur = { tool, color, w: wi, pts: [p] };
+        if (WB_SHAPE.includes(tool)) cur.pts.push([p[0], p[1]]);
+        strokes.push(cur);
+        redraw();
+      });
+      cv.addEventListener("pointermove", (e) => {
+        if (!drawing) return;
+        e.preventDefault();
+        if (tool === "eraser") {
+          eraseAt(e);
+          return;
+        }
+        if (!cur) return;
+        const p = posOf(e);
+        if (WB_SHAPE.includes(tool)) cur.pts[1] = p;
+        else cur.pts.push(p);
+        redraw();
+      });
+      const finish = () => {
+        drawing = false;
+        cur = null;
+        eraseDirty = false;
+      };
+      cv.addEventListener("pointerup", finish);
+      cv.addEventListener("pointercancel", finish);
+    }
+
+    /* খোলা / বন্ধ */
+    const boardOpen = () => !board.classList.contains("hidden");
+    const open = () => {
+      if (boardOpen()) return;
+      prevBodyOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      board.classList.remove("hidden");
+      board.classList.remove("wb-in");
+      void board.offsetWidth; /* অ্যানিমেশন পুনরায় চালু */
+      board.classList.add("wb-in");
+      setTool("pen");
+      redraw();
+    };
+    const close = () => {
+      if (!boardOpen()) return;
+      hideText();
+      board.classList.add("hidden");
+      board.classList.remove("wb-in");
+      document.body.style.overflow = prevBodyOverflow;
+      setTool("pen");
+    };
+    ["#wbBtn", "#wbFabBtn"].forEach((sel) => {
+      const b = $(sel);
+      if (b) b.addEventListener("click", open);
+    });
+    const wbClose = $("#wbClose");
+    if (wbClose) wbClose.addEventListener("click", close);
+    if (undoBtn) undoBtn.addEventListener("click", undo);
+    if (redoBtn) redoBtn.addEventListener("click", redo);
+    if (clearBtn)
+      clearBtn.addEventListener("click", () => {
+        if (!strokes.length) return;
+        pushUndo();
+        strokes = [];
+        redraw();
+      });
+    const bgBtn = $("#wbBg");
+    if (bgBtn)
+      bgBtn.addEventListener("click", () => {
+        bgIdx = (bgIdx + 1) % WB_BGS.length;
+        if (stage) stage.className = "wb-stage " + WB_BGS[bgIdx];
+        /* ডার্ক বোর্ডে কালো কলম অদৃশ্য হয়ে যায় — স্বয়ংক্রিয় সমন্বয় */
+        if (bgIdx === 2 && color === WB_COLORS[0]) pickColor(WB_COLORS[9]);
+        else if (bgIdx !== 2 && color === WB_COLORS[9]) pickColor(WB_COLORS[0]);
+      });
+    window.addEventListener("resize", redraw);
+
+    /* কী-বোর্ড (বোর্ড খোলা থাকলে সব কী এখানে আসে) */
+    wbOnKey = (e) => {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "Z")) {
+        e.preventDefault();
+        if (e.shiftKey) redo();
+        else undo();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && (e.key === "y" || e.key === "Y")) {
+        e.preventDefault();
+        redo();
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      const km = { p: "pen", m: "marker", e: "eraser", l: "line", a: "arrow", r: "rect", c: "ellipse", t: "text" };
+      if (km[k]) {
+        setTool(km[k]);
+        return;
+      }
+      if (k === "1" || k === "2" || k === "3") {
+        wi = +k - 1;
+        $$("#whiteboard .wb-width").forEach((x) => x.classList.toggle("active", +x.dataset.ww === wi));
+        return;
+      }
+      if (k === "b" && bgBtn) bgBtn.click();
+    };
+    histUI();
+  }
+
   /* ---------- Init ---------- */
+  /* ওভারভিউ-বোর্ডের প্যাটার্ন প্রতিবার নতুন — ১৮০০ ভিন্ন নকশা থেকে */
+  try {
+    const ovPat = document.getElementById("presentOverview");
+    if (ovPat)
+      ovPat.style.setProperty(
+        "--ov-pattern",
+        `url(images/gen/pattern-${pad3(Math.floor(Math.random() * 1800))}.svg)`
+      );
+  } catch (_) {}
   initAnn();
   initProMotion();
+  initWhiteboard();
   renderHome();
 })();

@@ -40,6 +40,7 @@
         <span class="search-icon">⌕</span>
         <input type="search" id="searchInput" placeholder="টপিক খুঁজুন…" aria-label="টপিক খুঁজুন" autocomplete="off">
       </div>
+      <button class="btn btn-ghost" id="wbBtn" title="হোয়াইট বোর্ড — লিখে বোঝানোর জন্য সাদা বোর্ড">✎ <span class="wb-btn-label">বোর্ড</span></button>
       <button class="btn btn-ghost" id="overviewBtn" title="সব স্লাইডের তালিকা">☰ তালিকা</button>
     </div>
   </div>
@@ -244,7 +245,42 @@
     <div class="fab-row">
       <button class="fab" id="annBtn" title="আঁকাআঁকির টুলস — কলম, হাইলাইটার, লাইন, তীর, শেপ, ইরেজার, লেজার">✏️</button>
       <button class="fab" id="detailsBtn" title="সব অতিরিক্ত ডিটেলস একসাথে খুলুন">📄</button>
+      <button class="fab" id="wbFabBtn" title="হোয়াইট বোর্ড — লিখে বোঝানোর জন্য">📝</button>
     </div>
+  </div>
+</div>
+
+<!-- ======= হোয়াইট বোর্ড ======= -->
+<div class="whiteboard hidden" id="whiteboard" role="dialog" aria-modal="true" aria-label="হোয়াইট বোর্ড">
+  <div class="wb-bar">
+    <span class="wb-brand"><span class="wb-dot"></span> হোয়াইট বোর্ড</span>
+    <div class="wb-group wb-tools" role="toolbar" aria-label="বোর্ডের টুল">
+      <button class="wb-tool active" data-wtool="pen" title="কলম — সরু রেখা (P)">✎</button>
+      <button class="wb-tool" data-wtool="marker" title="মার্কার — মোটা অর্ধ-স্বচ্ছ (M)">🖍</button>
+      <button class="wb-tool" data-wtool="eraser" title="ইরেজার (E)">⌫</button>
+      <button class="wb-tool" data-wtool="line" title="সোজা লাইন (L)">─</button>
+      <button class="wb-tool" data-wtool="arrow" title="তীর (A)">↗</button>
+      <button class="wb-tool" data-wtool="rect" title="আয়তক্ষেত্র (R)">▭</button>
+      <button class="wb-tool" data-wtool="ellipse" title="বৃত্ত (C)">◯</button>
+      <button class="wb-tool" data-wtool="text" title="লেখা যোগ করুন (T)">T</button>
+    </div>
+    <div class="wb-group wb-colors" aria-label="রঙ"></div>
+    <div class="wb-group wb-widths" aria-label="মোটতা">
+      <button class="wb-width" data-ww="0" title="সরু">·</button>
+      <button class="wb-width active" data-ww="1" title="মাঝারি">•</button>
+      <button class="wb-width" data-ww="2" title="মোটা">●</button>
+    </div>
+    <div class="wb-group wb-acts">
+      <button class="wb-act" id="wbUndo" title="ফিরিয়ে আনুন (Ctrl+Z)" disabled>↩</button>
+      <button class="wb-act" id="wbRedo" title="আবার (Ctrl+Y)" disabled>↪</button>
+      <button class="wb-act" id="wbClear" title="বোর্ড পরিষ্কার করুন" disabled>🗑</button>
+      <button class="wb-act" id="wbBg" title="বোর্ডের পটভূমি বদলান">◫</button>
+    </div>
+    <button class="wb-close" id="wbClose" title="বন্ধ করুন (Esc)">✕</button>
+  </div>
+  <div class="wb-stage grid-paper" id="wbStage">
+    <canvas id="wbCanvas" aria-label="বোর্ডের কানভাস"></canvas>
+    <input class="wb-textin hidden" id="wbTextIn" type="text" placeholder="লিখুন… Enter চাপুন, Esc বাতিল" maxlength="90">
   </div>
 </div>
 
