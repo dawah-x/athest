@@ -458,7 +458,11 @@
       body = `<div class="slide-grid"><div class="slide-text">${body}</div></div>`;
     }
 
-    let out = `<p class="slide-kicker type-${slide.type}">${kicker} · স্লাইড ${bn(idx + 1)}/${bn(topic.slides.length)}</p>
+    const bgart =
+      slide.bg && !slide.image
+        ? `<img class="slide-bgart" src="${esc(slide.bg)}" alt="" aria-hidden="true" loading="lazy" decoding="async">`
+        : "";
+    let out = `${bgart}<p class="slide-kicker type-${slide.type}">${kicker} · স্লাইড ${bn(idx + 1)}/${bn(topic.slides.length)}</p>
       <h3>${slide.heading}</h3>
       ${body}
       <img class="slide-orn" src="images/gen/ornament-${pad3(strHash((topic ? topic.id : "") + "|" + idx) % 1800)}.svg" alt="" aria-hidden="true">`;
