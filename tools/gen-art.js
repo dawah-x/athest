@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * প্রোসিডুরাল দৃশ্য-আর্ট জেনারেটর — স্লাইড-ব্যাকগ্রাউন্ড (৪০০×২৫০)
- * ১০ পরিবার × ১৪০ = ১৪০০ অনন্য দৃশ্য: পাহাড়, মরু, সমুদ্র, মহাবিশ্ব,
+ * ১০ পরিবার × ৫২০ = ৫২০০ অনন্য দৃশ্য: পাহাড়, মরু, সমুদ্র, মহাবিশ্ব,
  * খিলান-স্তম্ভ, মোজাইক, আলোকরশ্মি, বাগান, চাঁদ, জ্যোতির্কণা — গাঢ়-সোনালি টোনে।
  *
  * ব্যবহার:  node tools/gen-art.js
@@ -12,8 +12,11 @@ const path = require("path");
 const crypto = require("crypto");
 
 const OUT = path.join(__dirname, "..", "images", "gen");
-const PER = 140; /* প্রতি পরিবারে */
-const TOTAL = 1400;
+const OLD_PER = 140; /* পুরনো ১৪০০টির পরিবার-বিভাজন (অক্ষত থাকবে) */
+const OLD_TOTAL = 1400;
+const TOTAL = 5200; /* মোট দৃশ্য-আর্ট — স্লাইডে স্বতন্ত্র ছবি ≥ ৫০০০ */
+/* পরিবার-নিয়ম (tools/art-manifest.json-এও একই): পুরনো = floor(i/১৪০), নতুন = (i-১৪০০)%১০ */
+const familyOf = (i) => (i < OLD_TOTAL ? Math.floor(i / OLD_PER) : (i - OLD_TOTAL) % 10);
 
 function rng(seed) {
   let a = seed >>> 0;
@@ -243,7 +246,7 @@ const GLOW = `<filter id="gl" x="-90%" y="-90%" width="280%" height="280%"><feGa
 let made = 0, skipped = 0;
 const seen = new Set();
 for (let i = 0; i < TOTAL; i++) {
-  const fam = Math.floor(i / PER);
+  const fam = familyOf(i);
   const file = `art-${String(i).padStart(4, "0")}.svg`;
   const p = path.join(OUT, file);
   if (fs.existsSync(p)) { skipped++; continue; }
@@ -257,4 +260,9 @@ for (let i = 0; i < TOTAL; i++) {
   fs.writeFileSync(p, content);
   made++;
 }
-console.log(`art: +${made} (skipped ${skipped}) — পরিবার: ${NAMES.join(", ")} × ${PER}`);
+/* পরিবার-ম্যানিফেস্ট — অ্যাসাইনমেন্ট স্ক্রিপ্ট এটিই পড়ে */
+const manifest = { families: NAMES, files: {} };
+for (let i = 0; i < TOTAL; i++)
+  manifest.files[`art-${String(i).padStart(4, "0")}.svg`] = familyOf(i);
+fs.writeFileSync(path.join(__dirname, "art-manifest.json"), JSON.stringify(manifest));
+console.log(`art: +${made} (skipped ${skipped}) — মোট ${TOTAL} · পরিবার: ${NAMES.join(", ")} × ${TOTAL / 10}`);
