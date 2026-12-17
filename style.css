@@ -3017,3 +3017,27 @@ html { text-rendering: optimizeLegibility; font-kerning: normal; }
 @media print {
   * { content-visibility: visible !important; }
 }
+
+/*═════════════════════════════════════════════════════════
+  v11 — প্রতিটি স্লাইডে ছবি: ডান-পাশের নরম দৃশ্য-পটভূমি
+  (সম্পূর্ণ নির্বাতপ্যানেল — লেখা ও ফিট-উইথাউট-স্ক্রলে বাধা নেই)
+══════════════════════════════════════════════════════════ */
+.slide-bgart {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 46%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.22;
+  -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.95), transparent 85%);
+  mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.95), transparent 85%);
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+}
+.slide-card.type-conclusion .slide-bgart { opacity: 0.3; width: 56%; }
+@media print {
+  .slide-bgart { display: none !important; }
+}
