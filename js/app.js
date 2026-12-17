@@ -450,7 +450,7 @@
     // ছবি থাকলে কনটেন্টের পাশে দেখান
     if (slide.image) {
       const fig = `<figure class="slide-figure">
-        <img src="${esc(slide.image)}" alt="${esc(slide.alt || slide.heading)}" loading="lazy">
+        <img src="${esc(slide.image)}" alt="${esc(slide.alt || slide.heading)}" loading="lazy" decoding="async">
         ${slide.caption ? `<figcaption>${esc(slide.caption)}</figcaption>` : ""}
       </figure>`;
       body = `<div class="slide-grid has-img"><div class="slide-text">${body}</div>${fig}</div>`;
@@ -559,8 +559,20 @@
     currentBook = BOOKS[i];
     $("#bookEyebrow").textContent = `${currentBook.num} · ${currentBook.subtitle}`;
     const bookHead = $("#view-book .page-head");
-    if (bookHead)
-      bookHead.style.backgroundImage = `url(images/gen/divider-${pad3(strHash(currentBook.id) % 700)}.svg)`;
+    if (bookHead) {
+      /* ক্যাটাগরি-আলোকচিত্র ব্যানার — লেখার নিচে গাঢ় প্রতিবেশন (CSS ::before) */
+      const photo = CAT_IMG[currentBook.id];
+      if (photo) {
+        bookHead.style.backgroundImage = `url(${photo})`;
+        bookHead.style.backgroundSize = "cover";
+        bookHead.style.backgroundPosition = "center 42%";
+        bookHead.style.backgroundRepeat = "no-repeat";
+        bookHead.style.backgroundBlendMode = "multiply";
+        bookHead.style.backgroundColor = "rgba(7, 7, 10, 0.55)";
+      } else {
+        bookHead.style.backgroundImage = `url(images/gen/divider-${pad3(strHash(currentBook.id) % 700)}.svg)`;
+      }
+    }
     $("#bookCrumb").textContent = currentBook.title;
     $("#bookTitle").textContent = currentBook.title;
     $("#bookDesc").textContent = currentBook.description;
@@ -569,7 +581,7 @@
       .map(
         (t, ti) => `
         <button class="topic-card" data-topic="${ti}">
-          <img class="topic-cover" src="images/gen/cover-${pad3(strHash(t.id) % 700)}.svg" alt="" loading="lazy">
+          <img class="topic-cover" src="images/gen/cover-${pad3(strHash(t.id) % 700)}.svg" alt="" loading="lazy" decoding="async">
           <span class="topic-index">টপিক ${bn(ti + 1)}</span>
           <h3>${t.title}</h3>
           <p class="topic-source">${t.source}</p>
@@ -824,7 +836,7 @@
         .map(
           ({ b, bi, t, ti }) => `
         <button class="topic-card" data-book="${bi}" data-topic="${ti}">
-          <img class="topic-cover" src="images/gen/cover-${pad3(strHash(t.id) % 700)}.svg" alt="" loading="lazy">
+          <img class="topic-cover" src="images/gen/cover-${pad3(strHash(t.id) % 700)}.svg" alt="" loading="lazy" decoding="async">
           <span class="topic-index">${b.num} · ${b.title}</span>
           <h3>${t.title}</h3>
           <p class="topic-source">${t.source}</p>
@@ -1070,18 +1082,26 @@
     );
   }
   // হেডারে স্ক্রল ছায়া
+  let scrollRaf = 0;
   window.addEventListener("scroll", () => {
-    $("#siteHeader").classList.toggle("scrolled", window.scrollY > 10);
-    const doc = document.documentElement;
-    const max = doc.scrollHeight - doc.clientHeight;
-    const pct = max > 0 ? (window.scrollY / max) * 100 : 0;
-    const bar = $("#scrollProgress");
-    if (bar) bar.style.width = pct + "%";
-    /* গ্রন্থ-শিরোনামের ব্যানারে সূক্ষ্ম প্যারালাক্স (৩ডি গভীরতার অনুভূতি) */
-    const bh = document.querySelector("#view-book .page-head");
-    if (bh)
-      bh.style.backgroundPosition =
-        "calc(50% + " + Math.round(window.scrollY * 0.16) + "px) center";
+    /* এক ফ্রেমে একবার — স্ক্রল স্মুথ থাকে, পুনরায়-রেন্ডার কম হয় */
+    if (scrollRaf) return;
+    scrollRaf = requestAnimationFrame(() => {
+      scrollRaf = 0;
+      $("#siteHeader").classList.toggle("scrolled", window.scrollY > 10);
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      const pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+      const bar = $("#scrollProgress");
+      if (bar) bar.style.width = pct + "%";
+      /* গ্রন্থ-ব্যানারে সূক্ষ্ম স্ক্রল-ড্রিফট — শুধু গ্রন্থ-দৃশ্য খোলা থাকলে */
+      const bv = $("#view-book");
+      const bh = bv && document.querySelector("#view-book .page-head");
+      if (bh && !bv.classList.contains("hidden")) {
+        const drift = Math.min(10, Math.round(window.scrollY * 0.012));
+        bh.style.backgroundPosition = "center " + (42 + drift) + "%";
+      }
+    });
   }, { passive: true });
 
   // স্ক্রল রিভিল অ্যানিমেশন
@@ -2126,6 +2146,14 @@
         "--ov-pattern",
         `url(images/gen/pattern-${pad3(Math.floor(Math.random() * 1800))}.svg)`
       );
+  } catch (_) {}
+  /* হিরো-ছবি প্রতিলোডে একটি নতুন দৃশ্য — চারটি মৌসুমি আলোকচিত্র থেকে */
+  try {
+    const hp = document.querySelector(".hero-photo");
+    if (hp) {
+      const HERO = ["images/ai-hero.jpg", "images/px-06.jpg", "images/px-07.jpg", "images/px-09.jpg"];
+      hp.src = HERO[Math.floor(Math.random() * HERO.length)];
+    }
   } catch (_) {}
   initAnn();
   initProMotion();

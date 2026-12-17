@@ -2995,3 +2995,25 @@ html { text-rendering: optimizeLegibility; font-kerning: normal; }
 @media print {
   .footer-strip { animation: none !important; transform: none !important; }
 }
+
+/* ============================================================
+   v10 — ব্যানার-পড়ার সুরক্ষা + রেন্ডার-দক্ষতা (ল্যাগ-মুক্ত স্ক্রল)
+   ============================================================ */
+/* গ্রন্থ-শিরোনাম: ফটো-ব্যানারের উপর লেখা পড়ার জন্য গাঢ় প্রাচীর */
+#view-book .page-head { position: relative; overflow: hidden; }
+#view-book .page-head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgba(7, 7, 10, 0.86) 0%, rgba(7, 7, 10, 0.55) 52%, rgba(7, 7, 10, 0.2) 100%);
+  pointer-events: none;
+}
+#view-book .page-head > * { position: relative; z-index: 1; }
+/* দীর্ঘ তালিকা: অফ-স্ক্রিন অংশ লেজি রেন্ডার — স্ক্রল স্মুথ ও মেমরি কম */
+.topic-card { content-visibility: auto; contain-intrinsic-size: auto 330px; }
+.site-footer { content-visibility: auto; contain-intrinsic-size: auto 240px; }
+.ov-slide-thumb { content-visibility: auto; contain-intrinsic-size: auto 130px; }
+/* মুদ্ণে সব লুকানো অংশ আবার দৃশ্যমান হতে হবে */
+@media print {
+  * { content-visibility: visible !important; }
+}
